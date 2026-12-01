@@ -11,6 +11,51 @@
 & when (@media-common = true) {
 
     // ========================================================================
+    //  Rating Result (stars) - shared (PDP + category grid cards)
+    // ========================================================================
+
+    .catalog-product-view,
+    .products-grid {
+        .rating-result {
+            display: inline-block;
+            position: relative;
+            width: 80px;
+            height: 16px;
+            vertical-align: middle;
+            white-space: nowrap;
+
+            &:before {
+                content: '\2605\2605\2605\2605\2605';
+                color: @folix-opacity-white-10;
+                .lib-font-size(14);
+                letter-spacing: 1px;
+                line-height: 1;
+            }
+
+            > span {
+                display: block;
+                position: absolute;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                overflow: hidden;
+
+                &:before {
+                    content: '\2605\2605\2605\2605\2605';
+                    color: @folix-secondary;
+                    .lib-font-size(14);
+                    letter-spacing: 1px;
+                    line-height: 1;
+                }
+
+                > span {
+                    .lib-visually-hidden();
+                }
+            }
+        }
+    }
+
+    // ========================================================================
     //  PDP Review Wrapper (scoped to catalog-product-view)
     // ========================================================================
 
@@ -123,48 +168,7 @@
         }
 
         // ====================================================================
-        //  Rating Result (stars) - shared
-        // ====================================================================
 
-        .rating-result {
-            display: inline-block;
-            position: relative;
-            width: 80px;
-            height: 16px;
-            vertical-align: middle;
-            white-space: nowrap;
-
-            &:before {
-                content: '\2605\2605\2605\2605\2605';
-                color: @folix-opacity-white-10;
-                .lib-font-size(14);
-                letter-spacing: 1px;
-                line-height: 1;
-            }
-
-            > span {
-                display: block;
-                position: absolute;
-                top: 0;
-                left: 0;
-                bottom: 0;
-                overflow: hidden;
-
-                &:before {
-                    content: '\2605\2605\2605\2605\2605';
-                    color: @folix-secondary;
-                    .lib-font-size(14);
-                    letter-spacing: 1px;
-                    line-height: 1;
-                }
-
-                > span {
-                    .lib-visually-hidden();
-                }
-            }
-        }
-
-        // ====================================================================
         //  Review List
         // ====================================================================
 

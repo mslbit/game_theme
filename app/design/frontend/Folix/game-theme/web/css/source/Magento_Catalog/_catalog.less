@@ -138,44 +138,14 @@
     }
 
     //
-    //  评论 - 进度条
+    //  评论 - 星星（与 PDP 一致，样式见 Magento_Review/_review.less）
     //  _____________________________________________
 
     .products-grid .product-reviews-summary {
         margin: 0 0 6px;
         display: flex;
         align-items: center;
-        
-        .rating-summary {
-            display: flex;
-            align-items: center;
-        }
-        
-        .rating-result {
-            width: 60px;
-            height: 4px;
-            background: @folix-border;
-            border-radius: 2px;
-            position: relative;
-            overflow: hidden;
 
-            &:before {
-                display: none;
-            }
-
-            > span {
-                position: absolute;
-                top: 0;
-                left: 0;
-                height: 100%;
-                background: @folix-secondary;
-                border-radius: 2px;
-
-                &:before {
-                    display: none;
-                }
-            }
-        }
 
         .label {
             display: none;
@@ -326,10 +296,7 @@
     .products-grid .product-item-details {
         padding: 8px;
     }
-    
-    .products-grid .product-reviews-summary .rating-result {
-        width: 50px;
-    }
+
 }
 
 //
