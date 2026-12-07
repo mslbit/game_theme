@@ -111,6 +111,27 @@
     transition: all @folix-transition;
 }
 
+//
+//  图片自适应：跟随 item 宽度（0-2-0 特异性覆盖内联 .product-image-container-XXX 的 0-1-0）
+//  _____________________________________________
+
+.products-grid .product-image-container {
+    width: 100%;
+    display: block;
+}
+
+.products-grid .product-image-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+//
+//  首页 widget 网格 5 列：blank l 断点(@screen__l)的 5 列规则因收集器无出口是死代码。
+//  注意：本文件下方已有 min @screen__m 的 media-width 块（Desktop ≥ 768px），
+//  Less 同名 mixin 重载时最后一个定义胜出——5 列规则必须合并进那个块，不能另开新块
+//  _____________________________________________
+
     //
     //  Product Details
     //  _____________________________________________
@@ -357,7 +378,50 @@
         }
     }
 
+    //
+    //  widget 网格 hover 浮层修复：加 .block.widget 前缀提升到 0-5-0，
+    //  压过 Luma blank _widgets.less 的 0-4-0 规则
+    //  （.block.widget ... .product-item-inner { box-shadow: 3px 6px 4px 0 rgba(0,0,0,.3); margin: 9px 0 0 -1px }）
+    //  _____________________________________________
+
+    .block.widget .products-grid .product-item-info:hover,
+    .block.widget .products-grid .product-item-info.active {
+        .product-item-inner {
+            background: transparent;
+            box-shadow: none;
+            border: none;
+            position: relative;
+            margin: 0;
+        }
+    }
+
+    //
+    //  列表卡片隐藏收藏/对比（compare 无意义、wishlist 有顶部入口、5 列窄卡拥挤）
+    //  _____________________________________________
+
+    .products-grid .product-item-actions .actions-secondary {
+        display: none;
+    }
+
     .products-grid .product-item {
         margin-bottom: @indent__l;
+    }
+
+    //
+    //  首页 widget 网格 5 列（blank l 断点(@screen__l)的 5 列规则因收集器无出口是死代码，
+    //  搬到本块激活，768px 起全程 5 列；同特异性靠后输出覆盖 blank 4 列）
+    //  _____________________________________________
+
+    .page-layout-1column .block.widget .products-grid .product-item {
+        margin-left: 2%;
+        width: calc((100% - 8%) / 5);
+
+        &:nth-child(4n + 1) {
+            margin-left: 2%;
+        }
+
+        &:nth-child(5n + 1) {
+            margin-left: 0;
+        }
     }
 }
