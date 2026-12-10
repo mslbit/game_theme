@@ -1,0 +1,88 @@
+// /**
+//  * Folix Game Theme - PortGame_SignupCoupon My Coupons Page Override
+//  *
+//  * 深色主题覆盖 .pgsc-coupons-page（客户中心券列表页面）。
+//  *
+//  * 原模块 PortGame_SignupCoupon/view/frontend/web/css/source/_module.less
+//  * 行 781-860 用浅色中性硬编码（#dddddd / #555555 / #f7f7f7 …），在 Folix
+//  * 深色主题下白底突兀、文字不可见。此文件用 @folix-* 变量覆盖成深色适配，
+//  * 不修改原文件（blank/luma 继续用原浅色基础样式）。
+//  *
+//  * 弹窗部分（.signup-coupon-*，绿色品牌视觉）不在此覆盖——它是 gamebar.gg
+//  * 领券弹窗的独立品牌设计，已用局部变量封装。
+//  */
+
+& when (@media-common = true) {
+    .pgsc-coupons-page {
+
+        //  Tab 栏底边框
+        .pgsc-coupons__tabs {
+            border-bottom: 1px solid @folix-border;
+        }
+
+        //  Tab 文字
+        .pgsc-coupons__tab {
+            color: @folix-text-secondary;
+
+            &:hover {
+                color: @folix-text-primary;
+            }
+
+            //  激活态：金色底边框 + 白色文字
+            &--active {
+                border-bottom: 2px solid @folix-secondary;
+                color: @folix-text-primary;
+                font-weight: 700;
+            }
+        }
+
+        //  Tab 计数徽章
+        .pgsc-coupons__tab-count {
+            background: @folix-bg-hover;
+            color: @folix-text-light;
+        }
+
+        //  空状态
+        .pgsc-coupons__empty {
+            background: @folix-bg-card;
+            color: @folix-text-secondary;
+            border-radius: @folix-radius-md;
+        }
+
+        //  券列表表格
+        .pgsc-coupons__table {
+            th {
+                border-bottom: 2px solid @folix-border;
+                color: @folix-text-secondary;
+            }
+
+            td {
+                border-bottom: 1px solid @folix-border-light;
+                color: @folix-text-primary;
+            }
+        }
+
+        //  券码
+        .pgsc-coupons__code {
+            color: @folix-secondary;
+        }
+
+        //  状态色
+        .pgsc-coupons__status--available {
+            color: @folix-success-light;
+        }
+
+        .pgsc-coupons__status--used {
+            color: @folix-text-tertiary;
+        }
+
+        .pgsc-coupons__status--expired {
+            color: @folix-error;
+        }
+
+        //  订单号副文字
+        .pgsc-coupons__order {
+            color: @folix-text-muted;
+        }
+    }
+}

@@ -9,7 +9,7 @@
 //  * - 保持颜色和基本样式
 //  */
 
-.media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__m - 1) {
+.media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__m) {
 
     //
     //  1. 移动端整体容器
@@ -49,6 +49,9 @@
                 font-size: 16px;
                 margin-bottom: 12px;
                 padding-bottom: 8px;
+                // 深色主题适配：折叠条按钮加稍亮背景 + 圆角，使其在深色 sidebar 上更突出
+                background: @folix-bg-card;
+                border-radius: @folix-radius-sm @folix-radius-sm 0 0;
             }
 
             .nav.items {
