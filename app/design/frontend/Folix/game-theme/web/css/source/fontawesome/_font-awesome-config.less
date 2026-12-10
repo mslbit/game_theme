@@ -56,10 +56,29 @@
 // ⚠️ Regular 线框图标（可选）
 // @import 'regular.less';
 
-// ✅ Brands 品牌图标（2026-12-10 启用：社交登录 Discord 按钮 fa-discord 需要
-//    Brands 字体与图标映射；brands.less 自带 @font-face 与 _variables 导入，
-//    src 走本目录 _variables.less 的 @fa-font-path = ../fonts/fontawesome）
-@import 'brands.less';
+// ❌ Brands 品牌图标——不能整文件启用：brands.less 用 each(.fa-brand-icons(), ...)
+//    生成图标映射，Magento 内置 Less 编译器不支持 Less 3.9 的 each()（实测整条
+//    规则原样输出成非法 CSS，图标映射全部失效）。需要品牌图标时在下方
+//    "按需品牌图标注册"区手动声明（content 码表见 fontawesome/_variables.less）。
+// @import 'brands.less';
+
+// ✅ 按需品牌图标注册（替代 brands.less 的 each 映射）
+//    当前仅 Discord 登录按钮使用（Folix/DiscordLogin）；
+//    \f392 码表出处：fontawesome/_variables.less:2158（@fa-var-discord）
+//    Brands 字体声明（@font-face）在下方 fontawesome.less 引入链中：
+//    fontawesome/_variables.less:50 定义 @fa-font-path，本文件显式声明字体加载。
+@fa-font-path-brands: "../fonts/fontawesome";
+@font-face {
+    font-family: 'Font Awesome 6 Brands';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url('@{fa-font-path-brands}/fa-brands-400.woff2') format('woff2'),
+        url('@{fa-font-path-brands}/fa-brands-400.ttf') format('truetype');
+}
+.fa-discord::before {
+    content: "\f392";
+}
 
 // ❌ Light 细线图标（Pro版本，免费版不可用）
 // @import 'light.less';
