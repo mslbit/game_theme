@@ -17,3 +17,30 @@
 @font-family__base: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 @font-family__heading: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 @font-family__monospace: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', Consolas, 'Courier New', monospace;
+
+// ============================================================================
+//  SOCIAL LOGIN BRAND COLORS - 第三方社交平台品牌色
+// ============================================================================
+//
+//  放在 _variables.less 而不是 _custom-variables-esports.less：这些是外部平台
+//  的固定品牌识别色，不随皮肤（电竞深色 / 浅色变体）变化，也不应跟随
+//  @folix-primary 等主题色联动。定义在此处可由子主题自动继承，避免两份漂移。
+//
+//  <platform>            = 按钮左侧色条
+//  <platform>-gradient   = 图标圆点渐变
+//  ============================================================================
+
+@folix-social-google: #4285F4;
+@folix-social-google-gradient: linear-gradient(135deg, #4285F4 0%, #34A853 100%);
+
+@folix-social-facebook: #1877F2;
+@folix-social-facebook-gradient: linear-gradient(135deg, #1877F2 0%, #4267B2 100%);
+
+@folix-social-twitter: #1DA1F2;
+@folix-social-twitter-gradient: linear-gradient(135deg, #1DA1F2 0%, #14171A 100%);
+
+@folix-social-linkedin: #0077B5;
+@folix-social-linkedin-gradient: linear-gradient(135deg, #0077B5 0%, #00A0DC 100%);
+
+@folix-social-discord: #5865F2;
+@folix-social-discord-gradient: linear-gradient(135deg, #5865F2 0%, #7289DA 100%);

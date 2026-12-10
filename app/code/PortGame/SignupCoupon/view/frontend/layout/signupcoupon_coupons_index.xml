@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!--
+My Coupons listing page (customer account area).
+cacheable=false: private, per-customer data must never enter FPC.
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="2columns-left" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="customer_account"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="PortGame\SignupCoupon\Block\Coupons"
+                   name="signupcoupon.coupons.list"
+                   template="PortGame_SignupCoupon::coupons/list.phtml"
+                   cacheable="false"/>
+        </referenceContainer>
+    </body>
+</page>

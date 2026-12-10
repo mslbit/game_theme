@@ -1,0 +1,164 @@
+<!--
+Global signup coupon popups, laid out after the gamebar.gg "gain coupon" modal.
+
+The dialog is drawn by this module (overlay + backdrop + stage) rather than by
+Magento_Ui/js/modal/modal, so the coupon list can scroll on its own while the
+pocket stays pinned at the bottom and nothing overflows horizontally.
+
+Layer order inside .signup-coupon-shell (z-index ascending):
+  1. .signup-coupon-pocket-bg  the pocket's back: light-green rounded shell with
+                               the white frame, inset a little from the dialog edge
+  2. .signup-coupon-scroll     static wrapper around the coupon panel, inset more
+                               than the pocket so the pocket visibly wraps it
+  3. .signup-coupon-list       the scroll layer: mint panel holding the cards
+   4. .signup-coupon-pocket     the bag's front: an SVG flap whose mouth is a
+                                sagging curve (both ends curl up, middle dips),
+                                so the paper visibly sits INSIDE the pocket;
+                                the pocket's back shell peeks out on both sides
+  5. .signup-coupon-confetti   emission point just above the pocket mouth
+
+The shell is the outer, unclipped box (sizing + entrance animation + the close
+button, which sits partly outside the dialog). .signup-coupon-stage is the inner
+box that only clips (overflow:hidden), so moving the close button to the shell
+lets it stick out without being cut off.
+
+Card entrance and confetti are pure CSS animations driven by the stylesheet.
+The `signup-coupon-shell--play` flag is toggled by signup-popup.js every time
+the dialog opens, which restarts both; the confetti pieces carry their random
+trajectory as inline custom properties (--x/--y/--r/--delay/--duration/--color).
+-->
+
+<!-- ko if: isOpen -->
+<div class="signup-coupon-overlay" role="dialog" aria-modal="true"
+     data-bind="attr: {'aria-label': headingText}">
+    <div class="signup-coupon-overlay__backdrop" data-bind="click: closePopup"></div>
+
+    <div class="signup-coupon-shell"
+         data-bind="css: {'signup-coupon-shell--play': playing}">
+        <button type="button"
+                class="signup-coupon-close"
+                data-bind="click: closePopup, attr: {'aria-label': $t('Close popup')}">&times;</button>
+
+        <div class="signup-coupon-stage">
+            <div class="signup-coupon-pocket-bg"></div>
+
+            <div class="signup-coupon-confetti">
+                <!-- ko foreach: confettiPieces -->
+                <span class="signup-coupon-confetti__piece" data-bind="attr: {style: style}"></span>
+                <!-- /ko -->
+            </div>
+
+            <!--  弹窗内不再有标题：参考站也没有，标题信息只作为 dialog 的 aria-label 保留。 -->
+
+        <div class="signup-coupon-scroll">
+                <!-- ko if: mode() === 'register' -->
+                <div class="signup-coupon-list">
+                    <!-- ko foreach: registerRules -->
+                    <div class="signup-coupon-card">
+                        <span class="signup-coupon-card__mark" aria-hidden="true">G</span>
+
+                        <div class="signup-coupon-card__stub">
+                            <span class="signup-coupon-card__amount" data-bind="text: percent"></span>
+                            <span class="signup-coupon-card__tag" data-bind="text: $parent.tagLabel"></span>
+                        </div>
+
+                        <div class="signup-coupon-card__terms">
+                            <span class="signup-coupon-card__terms-text"
+                                  data-bind="text: description, attr: {title: description}"></span>
+                            <span class="signup-coupon-card__info"
+                                  data-bind="css: {'signup-coupon-card__info--off': !description},
+                                             attr: {title: description}">i</span>
+                        </div>
+
+                        <div class="signup-coupon-card__perf"></div>
+
+                        <div class="signup-coupon-card__foot">
+                            <span class="signup-coupon-card__expiry" data-bind="text: expires"></span>
+                        </div>
+                    </div>
+                    <!-- /ko -->
+                </div>
+                <!-- /ko -->
+
+                <!-- ko if: mode() === 'issued' -->
+                <div class="signup-coupon-list">
+                    <!-- ko foreach: coupons -->
+                    <div class="signup-coupon-card signup-coupon-card--issued">
+                        <span class="signup-coupon-card__mark" aria-hidden="true">G</span>
+
+                        <div class="signup-coupon-card__stub">
+                            <span class="signup-coupon-card__amount" data-bind="text: percent"></span>
+                            <span class="signup-coupon-card__tag" data-bind="text: $parent.tagLabel"></span>
+                        </div>
+
+                        <div class="signup-coupon-card__terms">
+                            <span class="signup-coupon-card__terms-text"
+                                  data-bind="text: description, attr: {title: description}"></span>
+                            <span class="signup-coupon-card__info"
+                                  data-bind="css: {'signup-coupon-card__info--off': !description},
+                                             attr: {title: description}">i</span>
+                        </div>
+
+                        <div class="signup-coupon-card__perf"></div>
+
+                        <div class="signup-coupon-card__foot">
+                            <span class="signup-coupon-card__expiry" data-bind="text: expires"></span>
+                        </div>
+
+                        <div class="signup-coupon-card__code">
+                            <span class="signup-coupon-card__code-value" data-bind="text: code"></span>
+                            <button type="button"
+                                    class="signup-coupon-card__copy"
+                                    data-bind="click: $parent.copyCode.bind($parent, code),
+                                               text: $parent.copiedCode() === code ? $t('Copied') : $t('Copy')"></button>
+                        </div>
+                    </div>
+                    <!-- /ko -->
+                </div>
+                <!-- /ko -->
+        </div>
+
+ <div class="signup-coupon-pocket">
+            <!--
+                盖子（文件袋前片）：两个梯形 SVG——A（前片）顶边左高右低，
+                B（后片）顶边往右上扬，两条边线在右侧 ~69% 宽度处交叉，右上角
+                探出一段翘角。B 用独立深色渐变：原型里右上角那片颜色更深、与
+                左边不是一个整体。preserveAspectRatio=none 让斜线随弹窗宽度
+                自适应拉伸。渐变色值与 _module.less 的 @signup-coupon-shell-top /
+                @signup-coupon-pocket-top / @signup-coupon-pocket-bottom 一一对应，
+                改色时两处同步。
+            -->
+            <svg class="signup-coupon-pocket__front"
+                 viewBox="0 0 570 150"
+                 preserveAspectRatio="none"
+                 aria-hidden="true"
+                 focusable="false">
+                <defs>
+                    <linearGradient id="pgsc-lid-grad-a" x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0" stop-color="#5fc785"/>
+                        <stop offset="0.34" stop-color="#2e7d55"/>
+                        <stop offset="0.82" stop-color="#14401f"/>
+                    </linearGradient>
+                    <linearGradient id="pgsc-lid-grad-b" x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0" stop-color="#2e7d55"/>
+                        <stop offset="0.4" stop-color="#1a5a2c"/>
+                        <stop offset="0.85" stop-color="#0f3517"/>
+                    </linearGradient>
+                </defs>
+                <!-- trapezoid B (behind, darker): edge rises to the right,
+                     crosses A at ~69% width, tip peeks top-right -->
+                <polygon points="0,73 570,0 570,150 0,150" fill="url(#pgsc-lid-grad-b)"/>
+                <!-- trapezoid A (front): edge falls left-to-right -->
+                <polygon points="0,0 570,33 570,150 0,150" fill="url(#pgsc-lid-grad-a)"/>
+            </svg>
+
+                <p class="signup-coupon-pocket__note" data-bind="text: noteText"></p>
+                <a class="signup-coupon-pocket__cta"
+                   data-bind="text: ctaText, attr: {href: ctaUrl}, click: onCtaClick"></a>
+            </div>
+  </div>
+           
+        
+    </div>
+</div>
+<!-- /ko -->

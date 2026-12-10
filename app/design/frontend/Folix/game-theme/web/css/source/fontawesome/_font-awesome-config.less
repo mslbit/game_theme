@@ -20,6 +20,19 @@
 
 @fa-font-path: "{@baseUrl}fonts";
 
+//  Brands 字体声明：FA 的 brands.less（含 @font-face 与品牌图标映射）不在主题
+//  import 链里，Brands 字体从未被声明加载 → fa-discord 等品牌图标不渲染（缺字形
+//  占位框）。这里补 @font-face；src 与 solid 的编译产物同路径（fonts/fontawesome/）。
+//  已部署的 fa-brands-400.woff2 为 FA 6.4.0，含 discord (\f392) 字形。
+@font-face {
+    font-family: 'Font Awesome 6 Brands';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url('../fonts/fontawesome/fa-brands-400.woff2') format('woff2'),
+        url('../fonts/fontawesome/fa-brands-400.ttf') format('truetype');
+}
+
 
 @fa-css-prefix:       fa;
 @fa-style:            900;

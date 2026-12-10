@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Folix. All rights reserved.
+ *
+ * Mageplaza ships defaults up to zalo (120); 110 is already taken by live,
+ * so Discord sorts in after the built-in providers.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <sociallogin>
+            <discord>
+                <sort_order>130</sort_order>
+            </discord>
+        </sociallogin>
+    </default>
+</config>

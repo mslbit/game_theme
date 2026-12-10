@@ -1,0 +1,360 @@
+// /**
+//  * Folix game-theme skin for PortGame_SignupCoupon popups.
+//  * 视觉参考 gamebar.gg 的注册发券弹窗：白底小窗 + 深绿券卡片 +
+//  * 斜切上边缘绿色渐变 footer + 胶囊按钮。
+//  * 弹窗专用色板集中定义于此（多皮肤经 fallback 继承）。
+//  */
+
+@pgsc__card-green: #1a5c40;
+@pgsc__card-green-light: #1d6a4a;
+@pgsc__card-text: #ffffff;
+@pgsc__card-text-muted: rgba(255, 255, 255, 75%);
+@pgsc__footer-from: #2fae6e;
+@pgsc__footer-to: #1e9e5e;
+@pgsc__cta-bg: #3fd67f;
+@pgsc__cta-text: #0d1f1a;
+
+& when (@media-common = true) {
+
+    //
+    //  Modal shell - 白底 530px 居中小窗 + 右上角圆形关闭钮
+    //  _____________________________________________
+
+    .signup-coupon-modal.modal-popup {
+        .modal-inner-wrap {
+            background: @folix-bg-panel;
+            border: none;
+            border-radius: 12px;
+            box-shadow: @folix-shadow-md;
+            margin: 40px auto;
+            max-width: 92%;
+            padding: 0;
+            width: 530px;
+        }
+
+        //  header 仅承载关闭钮，浮到右上角不占位
+        .modal-header {
+            border: none;
+            padding: 0;
+            position: absolute;
+            right: 12px;
+            top: 10px;
+            width: auto;
+            z-index: 2;
+        }
+
+        .action-close {
+            background: rgba(0, 0, 0, 30%);
+            border: 1px solid rgba(255, 255, 255, 45%);
+            border: none;
+            border-radius: 50%;
+            height: 32px;
+            padding: 0;
+            width: 32px;
+
+            span {
+                display: none;
+            }
+
+            &::after {
+                color: #ffffff;
+                content: '\2715';
+                font-size: 14px;
+            }
+
+            &:hover {
+                background: rgba(0, 0, 0, 14%);
+            }
+        }
+
+        .modal-content {
+            padding: 0;
+        }
+    }
+
+    //
+    //  Popup heading
+    //  _____________________________________________
+
+    .signup-coupon-popup__heading {
+        text-align: center;
+        margin-bottom: 16px;
+
+        .signup-coupon-popup__subtitle {
+            color: @folix-secondary;
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+        }
+    }
+
+    //
+    //  Card - 深绿券卡片（撕票虚线 + 咬口 + 悬浮抬升）
+    //  _____________________________________________
+
+    .signup-coupon-card {
+        background: linear-gradient(
+            135deg,
+            @pgsc__card-green-light 0%,
+            @pgsc__card-green 100%
+        );
+        border-color: @pgsc__card-green;
+        margin-bottom: 14px;
+        position: relative;
+
+        &:hover {
+            border-color: @pgsc__card-green-light;
+            transform: translateY(-2px);
+            transition: transform .2s ease;
+        }
+
+        .signup-coupon-card__stub {
+            align-items: center;
+            border-bottom: 2px dashed rgba(255, 255, 255, 40%);
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 16px 10px;
+            position: relative;
+
+            //  咬口圆（以弹窗面板色形成撕票咬口）
+            &::before,
+            &::after {
+                background: @folix-bg-panel;
+                border-radius: 50%;
+                bottom: -8px;
+                content: '';
+                height: 16px;
+                position: absolute;
+                width: 16px;
+                z-index: 1;
+            }
+
+            &::before {
+                left: -8px;
+            }
+
+            &::after {
+                right: -8px;
+            }
+        }
+
+        .signup-coupon-card__main {
+            align-items: baseline;
+            display: flex;
+            gap: 8px;
+        }
+
+        .signup-coupon-card__discount {
+            color: @pgsc__card-text;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .signup-coupon-card__tag {
+            color: @pgsc__card-text-muted;
+            font-size: 13px;
+        }
+
+        .signup-coupon-card__info {
+            color: @pgsc__card-text-muted;
+            cursor: help;
+            font-size: 14px;
+        }
+
+        .signup-coupon-card__body {
+            padding: 10px 16px 14px;
+        }
+
+        .signup-coupon-card__title {
+            color: @pgsc__card-text;
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .signup-coupon-card__code {
+            align-items: center;
+            background: rgba(255, 255, 255, 12%);
+            border: 1px solid rgba(255, 255, 255, 30%);
+            border-radius: @folix-radius-sm;
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+            margin-top: 8px;
+            padding: 8px 12px;
+
+            .signup-coupon-card__code-value {
+                color: @pgsc__card-text;
+                font-family: monospace;
+                font-size: 15px;
+                font-weight: 700;
+                letter-spacing: 1px;
+            }
+
+            .signup-coupon-card__copy {
+                background: @pgsc__card-text;
+                border: none;
+                border-radius: @folix-radius-sm;
+                color: @pgsc__card-green;
+                cursor: pointer;
+                font-size: 12px;
+                padding: 4px 12px;
+            }
+        }
+
+        .signup-coupon-card__expiry {
+            color: @pgsc__card-text-muted;
+            display: block;
+            font-size: 13px;
+        }
+    }
+
+    //
+    //  Footer - 绿色渐变 + 斜切上边缘 + 胶囊 CTA
+    //  _____________________________________________
+
+    .signup-coupon-popup__footer {
+        background: linear-gradient(
+            180deg,
+            @pgsc__footer-from 0%,
+            @pgsc__footer-to 100%
+        );
+        border: none;
+        border-radius: 0;
+        clip-path: polygon(0 14px, 100% 0, 100% 100%, 0 100%);
+        margin: 20px -24px 0;
+        padding: 28px 24px 20px;
+        text-align: center;
+
+        .signup-coupon-popup__note {
+            color: @pgsc__card-text;
+            font-size: 14px;
+            margin: 0 0 12px 0;
+        }
+
+        .signup-coupon-popup__cta {
+            background: @pgsc__cta-bg;
+            border-radius: 999px;
+            color: @pgsc__cta-text;
+            display: inline-block;
+            font-weight: 700;
+            padding: 10px 32px;
+            text-decoration: none;
+
+            &:hover {
+                background: @pgsc__card-green-light;
+                color: @pgsc__card-text;
+            }
+        }
+    }
+}
+
+//
+//  Mobile
+//  _____________________________________________
+
+.media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__m) {
+    .signup-coupon-popup {
+        padding: 16px 16px 0;
+
+        .signup-coupon-popup__heading {
+            margin-bottom: 12px;
+
+            .signup-coupon-popup__subtitle {
+                font-size: 17px;
+            }
+        }
+
+        .signup-coupon-popup__footer {
+            margin: 16px -16px 0;
+        }
+
+        .signup-coupon-card {
+            .signup-coupon-card__stub {
+                padding: 10px 12px 8px;
+            }
+
+            .signup-coupon-card__discount {
+                font-size: 22px;
+            }
+        }
+    }
+}
+//
+//  My Coupons page - 客户中心券列表主题化
+//  _____________________________________________
+
+.pgsc-coupons-page {
+    .block-title {
+        strong {
+            color: @folix-text-primary;
+            font-size: 22px;
+        }
+    }
+
+    .pgsc-coupons__tabs {
+        border-bottom-color: @folix-border-gold;
+
+        .pgsc-coupons__tab {
+            color: @folix-text-secondary;
+
+            &:hover {
+                color: @folix-text-primary;
+            }
+
+            &--active {
+                border-bottom-color: @folix-secondary;
+                color: @folix-text-primary;
+            }
+        }
+
+        .pgsc-coupons__tab-count {
+            background: @folix-opacity-gold-10;
+            border: 1px solid @folix-border-gold;
+            color: @folix-secondary;
+        }
+    }
+
+    .pgsc-coupons__table {
+        th {
+            border-bottom-color: @folix-border-gold;
+            color: @folix-text-secondary;
+        }
+
+        td {
+            border-bottom-color: fade(@folix-border-gold, 40%);
+        }
+    }
+
+    .pgsc-coupons__code {
+        color: @folix-text-primary;
+    }
+
+    .pgsc-coupons__benefit {
+        color: @folix-secondary;
+        font-weight: 700;
+    }
+
+    .pgsc-coupons__rule {
+        color: @folix-text-lighter;
+    }
+
+    .pgsc-coupons__status--available {
+        color: @folix-secondary;
+    }
+
+    .pgsc-coupons__status--expired {
+        color: @folix-text-secondary;
+    }
+
+    .pgsc-coupons__empty {
+        background: @folix-opacity-gold-10;
+        border: 1px dashed @folix-border-gold;
+        border-radius: @folix-radius-sm;
+
+        p {
+            color: @folix-text-secondary;
+            margin: 0;
+        }
+    }
+}

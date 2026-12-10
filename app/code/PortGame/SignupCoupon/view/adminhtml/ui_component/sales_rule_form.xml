@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<!--
+Coupon type form extension for PortGame_SignupCoupon.
+
+Merges into the native sales_rule_form: adds a switcher rule for the custom
+"Register Coupon" type (value 4). Selecting it hides the Specific Coupon Code
+input and the Use Auto Generation checkbox (code issuance is fully automatic
+via Rule::acquireCoupon on registration), while keeping Uses per Coupon
+editable since acquireCoupon inherits it into every generated code.
+-->
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <fieldset name="rule_information">
+        <field name="coupon_type" component="Magento_SalesRule/js/form/element/coupon-type" formElement="select">
+            <settings>
+                <switcherConfig>
+                    <rules>
+                        <rule name="3">
+                            <value>4</value>
+                            <actions>
+                                <action name="0">
+                                    <target>sales_rule_form.sales_rule_form.rule_information.coupon_code</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="1">
+                                    <target>sales_rule_form.sales_rule_form.rule_information.use_auto_generation</target>
+                                    <callback>hide</callback>
+                                </action>
+                                <action name="2">
+                                    <target>sales_rule_form.sales_rule_form.rule_information.uses_per_coupon</target>
+                                    <callback>show</callback>
+                                </action>
+                            </actions>
+                        </rule>
+                    </rules>
+                    <enabled>true</enabled>
+                </switcherConfig>
+            </settings>
+        </field>
+    </fieldset>
+</form>

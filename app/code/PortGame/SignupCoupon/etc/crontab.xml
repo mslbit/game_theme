@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Crontab/etc/crontab.xsd">
+    <group id="default">
+        <job name="portgame_signupcoupon_expire_coupons"
+             instance="PortGame\SignupCoupon\Cron\ExpireCoupons"
+             method="execute"
+             schedule="30 0 * * *"/>
+    </group>
+</config>

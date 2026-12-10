@@ -1,0 +1,81 @@
+<?php
+/**
+ * My Coupons listing (customer account area).
+ *
+ * Tabs switch via ?tab=, no JS dependency; rows are grouped server side.
+ */
+
+/** @var \PortGame\SignupCoupon\Block\Coupons $block */
+
+/** @var \Magento\Framework\Escaper $escaper */
+
+$tabs = [
+    \PortGame\SignupCoupon\Block\Coupons::TAB_AVAILABLE => __('Available'),
+    \PortGame\SignupCoupon\Block\Coupons::TAB_USED => __('Used'),
+    \PortGame\SignupCoupon\Block\Coupons::TAB_EXPIRED => __('Expired'),
+];
+$currentTab = $block->getCurrentStatus();
+$counts = $block->getCounts();
+$coupons = $block->getActiveTabCoupons();
+?>
+<div class="block pgsc-coupons-page">
+    <div class="block-title">
+        <strong><?= $escaper->escapeHtml(__('My Coupons')) ?></strong>
+    </div>
+
+    <div class="pgsc-coupons__tabs">
+        <?php foreach ($tabs as $tabId => $tabLabel) : ?>
+            <a class="pgsc-coupons__tab<?= $tabId === $currentTab ? ' pgsc-coupons__tab--active' : '' ?>"
+               href="<?= $escaper->escapeUrl($block->getUrl('signupcoupon/coupons/index', ['tab' => $tabId])) ?>">
+                <?= $escaper->escapeHtml($tabLabel) ?>
+                <span class="pgsc-coupons__tab-count"><?= (int) $counts[$tabId] ?></span>
+            </a>
+        <?php endforeach; ?>
+    </div>
+
+    <?php if (count($coupons) === 0) : ?>
+        <div class="pgsc-coupons__empty">
+            <p><?= $escaper->escapeHtml(__('You have no coupons in this list yet.')) ?></p>
+        </div>
+    <?php else : ?>
+        <div class="pgsc-coupons__list">
+            <table class="pgsc-coupons__table">
+                <thead>
+                    <tr>
+                        <th scope="col"><?= $escaper->escapeHtml(__('Coupon Code')) ?></th>
+                        <th scope="col"><?= $escaper->escapeHtml(__('Benefit')) ?></th>
+                        <th scope="col"><?= $escaper->escapeHtml(__('Rule')) ?></th>
+                        <th scope="col"><?= $escaper->escapeHtml(__('Expires')) ?></th>
+                        <th scope="col"><?= $escaper->escapeHtml(__('Status')) ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($coupons as $coupon) : ?>
+                        <tr class="pgsc-coupons__row pgsc-coupons__row--<?= $escaper->escapeHtmlAttr($coupon['status']) ?>">
+                            <td data-th="<?= $escaper->escapeHtmlAttr(__('Coupon Code')) ?>">
+                                <span class="pgsc-coupons__code"><?= $escaper->escapeHtml($coupon['code']) ?></span>
+                            </td>
+                            <td data-th="<?= $escaper->escapeHtmlAttr(__('Benefit')) ?>">
+                                <span class="pgsc-coupons__benefit"><?= $escaper->escapeHtml($coupon['percent'] ?: '—') ?></span>
+                            </td>
+                            <td data-th="<?= $escaper->escapeHtmlAttr(__('Rule')) ?>">
+                                <span class="pgsc-coupons__rule"><?= $escaper->escapeHtml($coupon['title']) ?></span>
+                            </td>
+                            <td data-th="<?= $escaper->escapeHtmlAttr(__('Expires')) ?>">
+                                <span class="pgsc-coupons__expiry"><?= $escaper->escapeHtml($coupon['expires_at'] ?: '—') ?></span>
+                            </td>
+                            <td data-th="<?= $escaper->escapeHtmlAttr(__('Status')) ?>">
+                                <span class="pgsc-coupons__status pgsc-coupons__status--<?= $escaper->escapeHtmlAttr($coupon['status']) ?>">
+                                    <?= $escaper->escapeHtml(ucfirst($coupon['status'])) ?>
+                                </span>
+                                <?php if ($coupon['status'] === 'used' && $coupon['order_increment_id'] !== '') : ?>
+                                    <span class="pgsc-coupons__order">#<?= $escaper->escapeHtml($coupon['order_increment_id']) ?></span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</div>

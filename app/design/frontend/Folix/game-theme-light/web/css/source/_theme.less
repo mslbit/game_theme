@@ -250,10 +250,13 @@
 
 
 //  Select
+//  与 game-theme/_theme.less 保持同构：不定义 @select__height（继承
+//  @form-element-input__height），且必须显式定义 @select__color（框架默认 false）。
+//  两主题的 _theme.less 互为遮蔽关系，不是继承，所以这里必须同步维护。
 @select__background: @folix-input-bg url('../images/select-bg.svg') no-repeat 100% 45%;
 @select__border: 1px solid @folix-input-border;
-@select__height: 32px;
 @select__padding: 4px 25px @indent__xs @indent__s;
+@select__color: @folix-input-text;
 
 //  Form element
 @form-element-input__background: @folix-input-bg;

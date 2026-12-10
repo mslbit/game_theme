@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Folix. All rights reserved.
+ *
+ * Merged into Mageplaza_SocialLogin's existing "sociallogin" section by matching id.
+ * Group id must stay "discord" and the callback field must stay "redirect_url":
+ * Mageplaza\SocialLogin\Block\System\RedirectUrl derives the provider key from
+ * explode('_', $htmlId)[1], and Helper\Social reads sociallogin/{type}/{field}.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="sociallogin">
+            <group id="discord" translate="label" type="text" sortOrder="130"
+                   showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Discord</label>
+                <field id="is_enabled" translate="label comment" type="select" sortOrder="10"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment><![CDATA[Create an application <a href="https://discord.com/developers/applications" target="_blank">here</a>, then copy the Callback URL below into its OAuth2 redirect list.]]></comment>
+                </field>
+                <field id="app_id" translate="label" type="password" sortOrder="20"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client ID</label>
+                    <validate>required-entry</validate>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="app_secret" translate="label" type="password" sortOrder="30"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Client Secret</label>
+                    <validate>required-entry</validate>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="redirect_url" translate="label comment" type="text" sortOrder="40"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Callback URL</label>
+                    <frontend_model>Mageplaza\SocialLogin\Block\System\RedirectUrl</frontend_model>
+                    <comment><![CDATA[Click the field to select it, then paste it verbatim into Discord. Discord matches the query string exactly.]]></comment>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="50"
+                       showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sort Order</label>
+                    <validate>validate-number</validate>
+                    <depends>
+                        <field id="is_enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

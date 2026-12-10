@@ -145,7 +145,7 @@
         
         .social-btn-actions-toolbar {
             .btn-google {
-            
+
                 background: @color-white;
                 border: 2px solid @folix-border;
                 border-radius: @folix-radius;
@@ -153,16 +153,48 @@
                 font-weight: @font-weight__semibold;
                 text-decoration: none;
                 transition: @folix-transition;
-                
+
                 &:hover {
                     border-color: @folix-secondary;
                     box-shadow: 0 2px 10px @folix-opacity-gold-20;
                     transform: translateY(-2px);
                 }
-                
+
                 .fa-google {
                     font-size: 20px;
                     color: #DB4437;
+                }
+            }
+
+            //  Discord 按钮：Mageplaza 只预设了 google/facebook 等样式，discord 是
+            //  Folix/DiscordLogin 自定义 provider，无 .btn-discord 规则 → 按钮裸奔。
+            //  且 FA6 需要 brands 家族类（fa-brands fa-discord），模板输出的旧式
+            //  `fa fa-discord` 不在 v4-shims 映射里（discord 是 FA5.13+ 新增图标）
+            //  → 图标无字形、文字顶进图标区被截断。这里显式指定 Brands 字族并补齐样式。
+            .btn-discord {
+                background: @color-white;
+                border: 2px solid @folix-border;
+                border-radius: @folix-radius;
+                color: @folix-text-secondary;
+                font-weight: @font-weight__semibold;
+                text-decoration: none;
+                transition: @folix-transition;
+
+                &:hover {
+                    border-color: @folix-secondary;
+                    box-shadow: 0 2px 10px @folix-opacity-gold-20;
+                    transform: translateY(-2px);
+                }
+
+                .fa-discord {
+                    font-family: 'Font Awesome 6 Brands';
+                    font-weight: 400;
+                    font-size: 20px;
+                    color: #5865F2;
+
+                    &::before {
+                        content: '\f392';
+                    }
                 }
             }
         }

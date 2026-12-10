@@ -232,10 +232,18 @@
 //  ---------------------------------------------
 
 //  Select
+//  注1：不定义 @select__height，让它继承下方 @form-element-input__height，
+//       否则下拉框会比同排输入框矮一截。
+//  注2：@select__color 框架默认值是 false（即完全不输出 color，交给继承），
+//       深色背景下必须显式指定，否则文字随父级取色。
+//       focus / disabled 状态无需单独定义——lib 的
+//       ._lib-form-element-state-add-font-color() 在状态色与基色相同（或为 false）
+//       时不产生任何规则，两态都会继承下面的基色；disabled 另由
+//       @form-element-input__disabled__opacity (.5) 负责变暗。
 @select__background: @folix-input-bg url('../images/select-bg.svg') no-repeat 100% 45%;
 @select__border: 1px solid @folix-input-border;
-@select__height: 32px;
 @select__padding: 4px 25px @indent__xs @indent__s;
+@select__color: @folix-input-text;
 
 //  Form element
 @form-element-input__background: @folix-input-bg;

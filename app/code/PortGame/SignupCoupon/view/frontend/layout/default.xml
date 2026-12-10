@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="after.body.start">
+            <!-- ifconfig 必须用 section id（signupcoupon），不是 tab id
+                 （portgame_signupcoupon）；后者在 system.xml 里不存在，
+                 后台 Stores→Config 的开关改不动它。 -->
+            <block class="PortGame\SignupCoupon\Block\Popup"
+                   name="portgame.signupcoupon.popup"
+                   template="PortGame_SignupCoupon::popup.phtml"
+                   ifconfig="signupcoupon/general/popup_enabled"/>
+        </referenceContainer>
+    </body>
+</page>

@@ -1,0 +1,860 @@
+// /**
+//  * PortGame_SignupCoupon - global coupon popups.
+//  *
+//  * 视觉对标 gamebar.gg 的「领券」弹窗：绿色渐变外壳（白色描边）
+//  *  + 薄荷色券单 + 深绿券卡（撕票缺口 / G 水印）+ 底部弧形口袋，
+//  *  打开时从口袋口向上喷出彩条，卡片同时从口袋后方升起。
+//  *
+//  * 彩条与卡片入场都是纯 CSS 动画。.signup-coupon-shell--play 由
+//  *  signup-popup.js 在每次弹窗打开时关掉再打开，用来重播动画；
+//  *  彩条的 --x/--y/--r/--delay/--duration/--color 由 JS 写在行内 style 上。
+//  *
+//  * 本文件会编译进所有主题（blank / luma / Folix），所以颜色与尺寸全部
+//  *  在本地定义，不引用主题调色板；只有断点混用 @screen__m。
+//  */
+
+//
+//  Palette & metrics
+//  _____________________________________________
+
+@signup-coupon-frame: #ffffff;
+@signup-coupon-frame-width: 4px;
+@signup-coupon-shell-top: #5fc785;
+
+@signup-coupon-shell-radius: 20px;
+@signup-coupon-panel: #e4ffec;
+@signup-coupon-card: #174c43;
+@signup-coupon-card-ink: #ffffff;
+@signup-coupon-card-muted: #92a7a7;
+@signup-coupon-perforation: #316b61;
+@signup-coupon-pocket-top: #2e7d55;
+@signup-coupon-pocket-bottom: #14401f;
+@signup-coupon-cta-bg: #ffffff;
+@signup-coupon-cta-ink: #1c582b;
+//  参考站的 CTA：亮绿胶囊 + 2px 白色描边 + 白字，渐变是横向 90deg
+@signup-coupon-cta-from: #18b38c;
+@signup-coupon-cta-to: #18f08b;
+@signup-coupon-shadow: rgba(9, 38, 28, 42%);
+@signup-coupon-scrim: rgba(6, 20, 16, 62%);
+
+@signup-coupon-width: 600px;
+@signup-coupon-card-pad: 12px;
+@signup-coupon-card-pad-x: 16px;
+@signup-coupon-list-pad-x: 12px;
+@signup-coupon-notch-size: 10px;
+
+//  口袋各层的横向缩进（2026-12-10 demo 验收值）：
+//  背面壳（白边所在层）inset 15px；券单（纸）再缩进到 28px，纸两侧露出袋身
+//  绿面窄边；前面板（盖子）与背面壳同缩进 15px —— 盖子边缘正好压住背壳
+//  轮廓，白边在下 2/3 被盖子盖住，只在袋口上方露出。
+@signup-coupon-pocket-inset: 15px;
+@signup-coupon-scroll-margin: 28px;
+
+//  盖子顶边深入券单的量：demo 验收版里盖子只压住纸的下端约 34px（文件袋的
+//  "纸插进袋口"的深度），不再是旧斜板时代的 128px。
+@signup-coupon-mouth-overlap: 34px;
+
+//  盖子内容起点：袋口线下 34px 处开始排 note 与 CTA。
+@signup-coupon-pocket-pad-top: 34px;
+
+//  缺口圆直接挂在卡片上，左右各探出半个圆（参考站 -5px）
+@signup-coupon-notch-offset: -(@signup-coupon-notch-size / 2);
+@signup-coupon-code-font: 'Segoe UI Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+
+& when (@media-common = true) {
+
+    //
+    //  Overlay - 自绘弹窗外壳
+    //  _____________________________________________
+    //
+    //  不用 Magento_Ui/js/modal/modal：它把滚动交给 .modal-inner-wrap，彩条和
+    //  口袋弧线会撑出横向滚动条，也没法让券单单独纵向滚动、口袋钉在底部。
+
+    .signup-coupon-overlay {
+        align-items: center;
+        bottom: 0;
+        display: flex;
+        justify-content: center;
+        left: 0;
+        padding: 16px;
+        position: fixed;
+        right: 0;
+        top: 0;
+        z-index: 990;
+    }
+
+    .signup-coupon-overlay__backdrop {
+        animation: signupCouponScrimIn .3s ease-out both;
+        background: @signup-coupon-scrim;
+        bottom: 0;
+        cursor: pointer;
+        left: 0;
+        position: absolute;
+        right: 0;
+        top: 0;
+        z-index: 0;
+    }
+
+    //  弹窗打开时锁页面滚动，遮罩下不该还能滚
+    body.pgsc-popup-open {
+        overflow: hidden;
+    }
+
+    .signup-coupon-close {
+        //  现在贴在壳外的页面背景上，所以用参考站那种白底 + 深绿叉号 + 投影，
+        //  而不是原来的半透明深色圆。
+        background: @signup-coupon-frame;
+        border: 0;
+        border-radius: 50%;
+        box-shadow: 0 4px 14px rgba(6, 28, 20, 32%);
+        color: @signup-coupon-card;
+        cursor: pointer;
+        font-size: 19px;
+        height: 30px;
+        line-height: 28px;
+        padding: 0;
+        //  挂在 .signup-coupon-shell（不裁剪）上，所以能给负 right 探出弹窗右边缘。
+        //  窄屏下弹窗几乎贴边，外移会撑出横向滚动条，在 mobile 块里改回内侧。
+        position: absolute;
+        right: -20px;
+        text-align: center;
+        top: 10px;
+        width: 30px;
+        z-index: 20;
+
+        &:hover,
+        &:focus {
+            background: mix(@signup-coupon-frame, @signup-coupon-panel, 62%);
+            color: @signup-coupon-card;
+        }
+    }
+
+    //
+    //  Shell - 外层只负责尺寸与定位，不铺任何视觉
+    //  _____________________________________________
+
+    //  壳面、描边、圆角全部下移到 .signup-coupon-pocket-bg（口袋背面），这一层
+    //  保持透明不裁剪，所以 .signup-coupon-close 还能探出弹窗右边缘。
+    //  width 不能省：口袋背面是绝对定位、不贡献宽度，只剩 max-width 的话整壳会
+    //  收缩到内容宽（券单和按钮都没定宽），弹窗就塌成一条了。
+    .signup-coupon-shell {
+        box-sizing: border-box;
+        display: flex;
+        flex: 0 1 auto;
+        max-height: 100%;
+        max-width: calc(100vw - 0.32rem);
+        //  券单条款是 white-space:nowrap，单行文本的 intrinsic 宽度会一路冒到这一层
+        //  （实测 shell 的 min-content 高达 1120px），不显式归零的话窄屏缩不到
+        //  预期宽度，会把 overlay 那 10px 安全边距吃掉。
+        min-width: 0;
+        position: relative;
+        transform-origin: 50% 100%;
+        width: @signup-coupon-width;
+        z-index: 1;
+    }
+
+    //
+    //  Stage - 内层只做裁剪（z-index 递增）
+    //    0 .signup-coupon-pocket-bg  口袋背面，带白描边与圆角
+    //    2 .signup-coupon-list       薄荷色券单，一张插在口袋里的纸
+    //    3 .signup-coupon-pocket     袋口翻盖，压住列表底部
+    //    4 .signup-coupon-confetti   发射点
+    //  _____________________________________________
+
+    //  不再留内边距：券单就是弹窗的上半身，它的白描边要和口袋背面的描边对齐。
+    //  圆角也清掉，裁剪沿回到矩形，交给两层各自的 border-radius 去画圆角，
+    //  否则口袋背面的 20px 外圆角会被这里再切一刀变成双重圆角。
+    .signup-coupon-stage {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .signup-coupon-pocket-bg {
+        //  方案 A：背面是前面板渐变的延续——同方向 180deg、同一色板
+        //  (#5fc785 → #2e7d55 → #14401f)。顶部取比盖子顶边深一档的中间绿，
+        //  露出的后壁与盖子衔接连贯，但仍有前后层次；底部与前板同深。
+        background: linear-gradient(
+            180deg,
+            @signup-coupon-shell-top,
+            @signup-coupon-pocket-top 40%,
+            @signup-coupon-pocket-bottom
+        );
+        border: @signup-coupon-frame-width solid @signup-coupon-frame;
+        border-radius: @signup-coupon-shell-radius;
+        bottom: 0;
+        box-shadow: 0 24px 60px @signup-coupon-shadow;
+        //  往里收 5px，白框就是口袋自己的轮廓，而不是整个弹窗的外框。
+        left: @signup-coupon-pocket-inset;
+        position: absolute;
+        right: @signup-coupon-pocket-inset;
+        //  背面要比翻盖顶边高出一截（原型里这段就是口袋的内壁 + 两侧探出的白框），
+        //  所以从弹窗中线开始铺；贴到翻盖顶边的话渐变会被前面整块盖住、口袋没有后壁。
+        top: 50%;
+        z-index: 0;
+    }
+
+    //
+    //  Scroll - 券单外面的静置层（不动，只负责把券单往里缩）
+    //  _____________________________________________
+
+    //  两层分工：这一层是“纸”的外框位置，不滚动；.signup-coupon-list 在里面滚。
+    //  它比口袋背面缩得更多（18 vs 5），所以口袋能在两侧探出来压住券单。
+    //  上下不留：顶部留白会因为 shell 已经透明而直接露出页面背景，底部留白
+    //  会把弹窗拉高、并把口袋往上顶得盖掉更多券单。
+    .signup-coupon-scroll {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        margin: @signup-coupon-scroll-margin @signup-coupon-scroll-margin 0;
+        min-height: 0;
+        position: relative;
+        z-index: 2;
+    }
+
+    //
+    //  List - 薄荷色券单（弹窗内唯一滚动区，只纵不横）
+    //  参考站：底色 #e4ffec、圆角 12px、内边距 12px、卡片间距 8px。
+    //  _____________________________________________
+
+    //  滚动层：位置由外面的 .signup-coupon-scroll 决定，这里只管高度上限与滚动。
+    .signup-coupon-list {
+        background: @signup-coupon-panel;
+        border: @signup-coupon-frame-width solid @signup-coupon-frame;
+        border-radius: @signup-coupon-shell-radius;
+        box-shadow: 0 10px 26px rgba(6, 30, 20, 26%);
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        //  底部留白：盖子只深入券单 34px（mouth-overlap），留 8px 让末张卡
+        //  与袋口线之间有一点呼吸空间。
+        padding: @signup-coupon-list-pad-x @signup-coupon-list-pad-x 8px;
+        perspective: 900px;
+        position: relative;
+        //  参考站不显示滚动条：靠 max-height 限高后内部滚动，滚动条隐藏。
+        scrollbar-width: none;
+        //  参考站券单定高（--coupon-list-height: 322px），不随内容长高。这里
+        //  写在公共块里再用窄屏覆盖，因为本主题的 min-width 块不会编进 styles-m。
+        max-height: 300px;
+        z-index: 2;
+
+        &::-webkit-scrollbar {
+            display: none;
+            height: 0;
+            width: 0;
+        }
+    }
+
+    //
+    //  Card - 深绿券卡
+    //  _____________________________________________
+
+    //  开关类没挂上时的兼底：静态显示成品。正常流程里 playing 与 isOpen
+    //  同帧置位，这条不会命中，所以不会把刚修好的闪帧带回来。
+    .signup-coupon-shell:not(.signup-coupon-shell--play) .signup-coupon-card {
+        opacity: 1;
+    }
+
+    .signup-coupon-card {
+        background: @signup-coupon-card;
+        border-radius: 8px;
+        box-shadow: 0 6px 16px rgba(9, 38, 28, 30%);
+        color: @signup-coupon-card-ink;
+        //  默认隐藏：动画靠 .signup-coupon-shell--play 触发，若基础态是可见的，
+        //  DOM 建好到 play 类生效之间会先画一帧成品，看起来就是内容闪一下。
+        flex: 0 0 auto;
+        min-height: 129px;
+        opacity: 0;
+        padding: @signup-coupon-card-pad @signup-coupon-card-pad-x 8px;
+        position: relative;
+
+        //  撕票缺口：参考站是卡片自身的两个 10px 圆，颜色等于券单底色，
+        //  定位在虚线高度（bottom 26%），左右各探出半个圆。因为圆色 = 底色，
+        //  探到卡外的部分自然隐形，留下的就是咬进卡片的那半个圆。
+        &:before,
+        &:after {
+            background: @signup-coupon-panel;
+            border-radius: 50%;
+            bottom: 26%;
+            content: '';
+            height: @signup-coupon-notch-size;
+            position: absolute;
+            width: @signup-coupon-notch-size;
+            z-index: 5;
+        }
+
+        &:before {
+            left: @signup-coupon-notch-offset;
+        }
+
+        &:after {
+            right: @signup-coupon-notch-offset;
+        }
+
+        //  右上角的 G 方块：参考站是一张 80x80 的图，这里用字 + 淡底近似。
+        .signup-coupon-card__mark {
+            align-items: center;
+            color: fade(@signup-coupon-card-ink, 12%);
+            display: flex;
+            font-size: 52px;
+            font-weight: 800;
+            height: 80px;
+            justify-content: center;
+            line-height: 1;
+            pointer-events: none;
+            position: absolute;
+            right: 6px;
+            top: 3px;
+            width: 80px;
+        }
+
+        .signup-coupon-card__stub {
+            align-items: baseline;
+            display: flex;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .signup-coupon-card__amount {
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .signup-coupon-card__tag {
+            color: @signup-coupon-card-ink;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        //  条款行：券卡第二行取规则的 Description（空则回落到规则名）；参考站这行是白字
+        .signup-coupon-card__terms {
+            align-items: center;
+            display: flex;
+            font-size: 14px;
+            gap: 8px;
+            justify-content: space-between;
+            line-height: 26px;
+            margin: 5px 0;
+            //  给右上角的 G 方块让位（参考站 padding-inline-end: 64px）
+            padding-right: 64px;
+            position: relative;
+            z-index: 1;
+        }
+
+        //  参考站条款是一行加省略号（"Up to 77 HKD ; Valid for orders over 0.01 HK..."），
+        //  不是折两行：一行才能让每张卡片等高，长文案靠 title 悬停看全文。
+        //  弹性子项要省略号必须 min-width:0，否则它会被内容顶宽、撑出横向滚动。
+        .signup-coupon-card__terms-text {
+            color: @signup-coupon-card-ink;
+            flex: 1 1 auto;
+            line-height: 1.45;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .signup-coupon-card__info {
+            border: 1px solid fade(@signup-coupon-card-muted, 55%);
+            border-radius: 50%;
+            color: @signup-coupon-card-muted;
+            cursor: help;
+            flex: 0 0 auto;
+            font-size: 10px;
+            height: 15px;
+            line-height: 14px;
+            text-align: center;
+            width: 15px;
+
+            &.signup-coupon-card__info--off {
+                opacity: 35%;
+            }
+        }
+
+        //  撕票线：参考站用 repeat-x 渐变画 1px 虚线（比 border dashed 更均匀）
+        .signup-coupon-card__perf {
+            background-image: linear-gradient(
+                90deg,
+                @signup-coupon-perforation 0,
+                @signup-coupon-perforation 60%,
+                transparent 0
+            );
+            background-repeat: repeat-x;
+            background-size: 10px 100%;
+            height: 1px;
+            margin: 4px 0 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .signup-coupon-card__foot {
+            align-items: center;
+            display: flex;
+            justify-content: space-between;
+            min-height: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .signup-coupon-card__expiry {
+            color: @signup-coupon-card-muted;
+            font-size: 14px;
+        }
+
+        //  券码行（仅 issued 模式）
+        .signup-coupon-card__code {
+            align-items: center;
+            display: flex;
+            gap: 8px;
+            justify-content: space-between;
+            margin-top: 6px;
+            position: relative;
+            z-index: 1;
+
+            .signup-coupon-card__code-value {
+                background: fade(@signup-coupon-card-ink, 12%);
+                border: 1px dashed @signup-coupon-perforation;
+                border-radius: 6px;
+                color: @signup-coupon-card-ink;
+                flex: 1 1 auto;
+                font-family: @signup-coupon-code-font;
+                font-size: 14px;
+                font-weight: 700;
+                letter-spacing: 1px;
+                overflow: hidden;
+                padding: 6px 10px;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .signup-coupon-card__copy {
+                background: @signup-coupon-cta-bg;
+                border: 0;
+                border-radius: 999px;
+                box-shadow: none;
+                color: @signup-coupon-cta-ink;
+                cursor: pointer;
+                flex: 0 0 auto;
+                font-size: 12px;
+                font-weight: 700;
+                line-height: 1.2;
+                padding: 7px 14px;
+                text-transform: none;
+            }
+        }
+    }
+
+    //
+    //  Pocket - 底部弧形翻盖
+    //  _____________________________________________
+
+    .signup-coupon-pocket {
+        //  2026-12-10 文件袋模型移植（demo 验收版）：
+        //  盖子左右缩进与背面壳一致（15px）——盖子边缘正好压住背壳轮廓，
+        //  背壳的 4px 白边在下 2/3 被盖住，只在袋口上方露出；底边贴弹窗底
+        //  （margin-bottom 0），底角圆角跟随外壳轮廓。
+        //  盒内只有 SVG 翻盖（__front）负责画绿，note 与 CTA 排在它上面。
+        border-radius: 0 0 @signup-coupon-shell-radius @signup-coupon-shell-radius;
+        flex: 0 0 auto;
+        margin-left: @signup-coupon-pocket-inset;
+        margin-right: @signup-coupon-pocket-inset;
+        //  负 margin 把盖子顶边抬进券单 mouth-overlap（34px）的位置。
+        margin-top: -@signup-coupon-mouth-overlap;
+        overflow: hidden;
+        padding: @signup-coupon-pocket-pad-top 20px 0;
+        position: relative;
+        text-align: center;
+        z-index: 3;
+
+        //  袋口盖子：SVG 画两个梯形——A（前片）顶边左高右低；B（后片）顶边
+        //  往右上扬，两条边线在右侧 ~69% 宽度处交叉，只有 B 的右上角探出一段
+        //  翘角。B 用独立深色渐变：原型里右上角那片颜色更深、与左边不是一个
+        //  整体。preserveAspectRatio=none 让斜线随弹窗宽度自适应拉伸。
+        //  盒 overflow:hidden + 底部圆角把 SVG 直边裁出跟随外壳的轮廓。
+        .signup-coupon-pocket__front {
+            bottom: 0;
+            display: block;
+            height: 100%;
+            left: 0;
+            pointer-events: none;
+            position: absolute;
+            right: 0;
+            top: 0;
+            //  SVG 是替换元素：absolute 下必须显式给宽度，否则 width:auto
+            //  按 "height × viewBox 比例" 取固有宽，right 被过约束忽略，
+            //  盖子右端与弹窗右缘之间会露出一道券单竖条裂缝。
+            width: 100%;
+            //  盖子必须垫在 note 与 CTA 下面，
+            //  否则会把文案与按钮整块盖掉。
+            z-index: 0;
+        }
+
+        .signup-coupon-pocket__note {
+            color: fade(@signup-coupon-frame, 92%);
+            font-size: 14px;
+            line-height: 24px;
+            margin: 6px 0 0;
+            min-height: 24px;
+            position: relative;
+            text-align: center;
+            z-index: 2;
+        }
+
+        //  参考站：linear-gradient(90deg, #18b38c, #18f08b) + 2px 白边 + 26px 圆角，
+        //  366x48 相对 480 宽弹窗约 76%。
+        .signup-coupon-pocket__cta {
+            background: linear-gradient(90deg, @signup-coupon-cta-from, @signup-coupon-cta-to);
+            border: 2px solid @signup-coupon-frame;
+            border-radius: 26px;
+            box-shadow: 0 8px 20px rgba(6, 28, 20, 34%);
+            box-sizing: border-box;
+            color: @signup-coupon-frame;
+            display: inline-block;
+            font-size: 16px;
+            font-weight: 700;
+            height: 48px;
+            line-height: 44px;
+            margin: 8px auto 20px;
+            min-width: 240px;
+            position: relative;
+            text-decoration: none;
+            //  参考站按钮占弹窗宽的 76%（366/480）。口袋左右各有 20px 内边距，
+            //  所以这里的百分比要按口袋内容宽（560）折算，81% ≈ 弹窗宽的 76%。
+            width: 81%;
+            z-index: 2;
+
+            &:hover,
+            &:focus {
+                background: linear-gradient(
+                    90deg,
+                    lighten(@signup-coupon-cta-from, 7%),
+                    lighten(@signup-coupon-cta-to, 7%)
+                );
+                color: @signup-coupon-frame;
+                text-decoration: none;
+            }
+        }
+    }
+
+    //
+    //  Confetti - 口袋口喷出的彩条
+    //  _____________________________________________
+
+    .signup-coupon-confetti {
+        //  发射点贴在袋口（盖盒顶边）：盖盒高 = pad-top 34 + note(6+24) +
+        //  CTA(8+48) + 下留白 20 = 140，再往下收 3px 让彩条从口沿里出来。
+        //  各段与盖盒 padding/子元素 margin 一一对应，改盖盒内容高度时同步。
+        bottom: (@signup-coupon-pocket-pad-top + 6px + 24px + 8px + 48px + 20px - 3px);
+        height: 1px;
+        left: 50%;
+        pointer-events: none;
+        position: absolute;
+        width: 1px;
+        z-index: 4;
+
+        .signup-coupon-confetti__piece {
+            background: var(--color);
+            border-radius: 2px;
+            height: 16px;
+            left: 0;
+            opacity: 0;
+            position: absolute;
+            top: 0;
+            transform: translate(-50%, -50%) scale(.35) rotate(0deg);
+            width: 8px;
+        }
+
+        //  形状混排：圆点与胶囊，参考站用 nth-child 轮换
+        .signup-coupon-confetti__piece:nth-child(3n) {
+            border-radius: 50%;
+            height: 6px;
+            width: 6px;
+        }
+
+        .signup-coupon-confetti__piece:nth-child(4n) {
+            border-radius: 999px;
+            height: 5px;
+            width: 12px;
+        }
+    }
+
+    //
+    //  Burst playback - 加在 shell 上的开关类，移除再添加即可重播
+    //  _____________________________________________
+
+    //  拍子：弹窗 0~0.3s 由小放大 → 卡片 0.18s 起逐张升起 → 彩条 ~1s 后才从袋口射出。
+    //  卡片错开 .16s；时长低于 0.8s 时 3D 翻转会被感知成一闪而过。
+    .signup-coupon-shell--play {
+        //  参考站弹窗容器是 scale(.8) → 1，这里对 shell 做同样的入场。
+        animation: signupCouponShellIn .3s cubic-bezier(.2, .7, .3, 1) both;
+
+        .signup-coupon-card {
+            animation: signupCouponCardRise 1.15s cubic-bezier(.22, .74, .22, 1) .18s both;
+        }
+
+        .signup-coupon-card:nth-child(2) {
+            animation-delay: .34s;
+        }
+
+        .signup-coupon-card:nth-child(3) {
+            animation-delay: .5s;
+        }
+
+        .signup-coupon-card:nth-child(n+4) {
+            animation-delay: .66s;
+        }
+
+        .signup-coupon-confetti__piece {
+            animation: signupCouponBurst var(--duration) linear var(--delay) both;
+        }
+    }
+
+    //
+    //  Keyframes
+    //  _____________________________________________
+
+    //  遮罩先亮起来，让"弹窗出现"成为一个独立的拍子，后面的彩条才显出"晚一拍"
+    @keyframes signupCouponScrimIn {
+        0% {
+            opacity: 0;
+        }
+        100% {
+            opacity: 1;
+        }
+    }
+
+    //  弹窗本体入场：从 0.8 放大到位（transform-origin 已在 stage 上定为底部中心，
+    //  所以看起来是从袋口那侧长出来的，而不是从中间浮起来）
+    @keyframes signupCouponShellIn {
+        0% {
+            opacity: 0;
+            transform: scale(.8);
+        }
+        100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    //  卡片从口袋后方升起：向上 24px、由远及近的 3D 翻入。
+    //  位移和 rotateX 都比上一版收小（34px/16deg 在快速 easing 下像被"甩"上来），
+    //  opacity 在前 34% 到位，剩下的时间只用来看位移，视觉上不觉得慢。
+    @keyframes signupCouponCardRise {
+        0% {
+            opacity: 0;
+            transform: translate3d(0, 24px, -44px) rotateX(10deg) scale(.97);
+        }
+        34% {
+            opacity: 1;
+        }
+        100% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+        }
+    }
+
+    //  彩条：先从袋口射出去（前 10% 就走完四成路程），再向两侧散开，最后飘落下沉。
+    //  参考站是"砰一下散开"而不是"慢慢飘上来"，所以起步段要短要快，
+    //  但出场时间由 JS 的 --delay 推后到卡片升起之后，不跟弹窗抢拍。
+    @keyframes signupCouponBurst {
+        0% {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(.3) rotate(0deg);
+        }
+        10% {
+            opacity: 1;
+            transform: translate(calc(~'var(--x) * .42'), calc(~'var(--y) * .62')) scale(1)
+                rotate(calc(~'var(--r) * .25'));
+        }
+        26% {
+            opacity: 1;
+            transform: translate(calc(~'var(--x) * .86'), calc(~'var(--y) * 1.02')) scale(1)
+                rotate(calc(~'var(--r) * .7'));
+        }
+        46% {
+            opacity: 1;
+            transform: translate(calc(~'var(--x)'), calc(~'var(--y) + .18rem')) scale(.97)
+                rotate(var(--r));
+        }
+        68% {
+            opacity: 92%;
+            transform: translate(calc(~'var(--x) * 1.18'), calc(~'var(--y) + .92rem')) scale(.9)
+                rotate(calc(~'var(--r) + 120deg'));
+        }
+        86% {
+            opacity: 70%;
+            transform: translate(calc(~'var(--x) * 1.28'), calc(~'var(--y) + 1.72rem')) scale(.82)
+                rotate(calc(~'var(--r) + 190deg'));
+        }
+        100% {
+            opacity: 0;
+            transform: translate(calc(~'var(--x) * 1.36'), calc(~'var(--y) + 2.42rem')) scale(.72)
+                rotate(calc(~'var(--r) + 240deg'));
+        }
+    }
+
+    //
+    //  Accessibility - 用户要求减弱动效时，只留静态成品
+    //  _____________________________________________
+
+    @media (prefers-reduced-motion: reduce) {
+        .signup-coupon-shell--play {
+            animation: none;
+
+            .signup-coupon-card,
+            .signup-coupon-confetti__piece {
+                animation: none;
+            }
+
+            .signup-coupon-card {
+                opacity: 1;
+            }
+        }
+
+        .signup-coupon-overlay__backdrop {
+            animation: none;
+        }
+    }
+}
+
+//
+//  Mobile
+//  _____________________________________________
+
+.media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__m) {
+    .signup-coupon-overlay {
+        padding: 10px;
+    }
+
+    //  窄屏下弹窗本来就高，券单不限高，靠 stage 的 flex 收缩。
+    .signup-coupon-list {
+        max-height: none;
+    }
+
+    //  窄屏：关闭钮挪到弹窗底部（用户定稿：bottom -2%~5% 区间、right 40%）。
+    //  必须显式 top:auto —— 桌面的 top:10px 若与 bottom 并存，绝对定位会把
+    //  按钮高度拉伸（主题全局 button 样式再一干扰就成了椭圆）；同时显式锁
+    //  30×30 与圆形，防主题全局 button 样式干扰。
+    .signup-coupon-close {
+        bottom: -2%;
+        height: 30px;
+        //  主题全局 button { min-width: 44px }（_global.less:139）会把 30px 圆钮
+        //  拉成 30×44 椭圆，必须压回 30px（类选择器 0-1-0 > 元素 0-0-1）。
+        min-width: 30px;
+        right: 40%;
+        top: auto;
+        width: 30px;
+    }
+
+    .signup-coupon-card {
+        padding: 12px 14px 6px;
+
+        .signup-coupon-card__amount {
+            font-size: 26px;
+        }
+    }
+
+    .signup-coupon-pocket {
+        padding: 26px 14px 16px;
+    }
+
+    .signup-coupon-confetti {
+        //  窄屏盖盒高 = pad-top 26 + note(6+24) + CTA(8+48) + 下留白 16 = 128，
+        //  同样贴口沿下 3px。
+        bottom: 125px;
+    }
+}
+
+//
+//  My Coupons page - 客户中心券列表（中性基础样式）
+//  _____________________________________________
+
+.pgsc-coupons-page {
+    .pgsc-coupons__tabs {
+        border-bottom: 1px solid #dddddd;
+        display: flex;
+        gap: 4px;
+        margin-bottom: 16px;
+    }
+
+    .pgsc-coupons__tab {
+        color: #555555;
+        padding: 10px 18px;
+        text-decoration: none;
+
+        &:hover {
+            color: #333333;
+        }
+
+        &--active {
+            border-bottom: 2px solid #333333;
+            color: #333333;
+            font-weight: 700;
+        }
+    }
+
+    .pgsc-coupons__tab-count {
+        background: #eeeeee;
+        border-radius: 999px;
+        font-size: 12px;
+        margin-left: 4px;
+        padding: 1px 8px;
+    }
+
+    .pgsc-coupons__empty {
+        background: #f7f7f7;
+        padding: 32px;
+        text-align: center;
+    }
+
+    .pgsc-coupons__table {
+        width: 100%;
+
+        th {
+            border-bottom: 2px solid #dddddd;
+            color: #555555;
+            padding: 10px 12px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        td {
+            border-bottom: 1px solid #eeeeee;
+            padding: 12px;
+            vertical-align: top;
+        }
+    }
+
+    .pgsc-coupons__code {
+        font-family: monospace;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .pgsc-coupons__status--available {
+        color: #1a7f37;
+    }
+
+    .pgsc-coupons__status--used {
+        color: #777777;
+    }
+
+    .pgsc-coupons__status--expired {
+        color: #b42318;
+    }
+
+    .pgsc-coupons__order {
+        color: #999999;
+        display: block;
+        font-size: 12px;
+    }
+}

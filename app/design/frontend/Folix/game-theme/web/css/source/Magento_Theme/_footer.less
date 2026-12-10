@@ -101,6 +101,10 @@
             
             .actions {
                 flex-shrink: 0;
+                //  覆盖 Magento_Newsletter 自带的 .block.newsletter .actions{display:table-cell; width:1%}：
+                //  表单已改成 flex，1% 只能分出 ~3px，Subscribe 按钮会顶出视口造成横向滚动条。
+                display: block;
+                width: auto;
             }
             
             .action.subscribe {

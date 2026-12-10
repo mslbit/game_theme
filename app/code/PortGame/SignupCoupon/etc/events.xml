@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="salesrule_rule_get_coupon_types">
+        <observer name="portgame_signupcoupon_coupon_types" instance="PortGame\SignupCoupon\Observer\CouponTypes"/>
+    </event>
+    <event name="customer_register_success">
+        <observer name="portgame_signupcoupon_register_issue" instance="PortGame\SignupCoupon\Observer\RegisterIssueCoupons"/>
+    </event>
+    <event name="sales_order_place_after">
+        <observer name="portgame_signupcoupon_order_mark_used" instance="PortGame\SignupCoupon\Observer\OrderMarkCouponUsed"/>
+    </event>
+</config>

@@ -1,0 +1,35 @@
+<?php
+/**
+ * Global signup coupon popup.
+ *
+ * Structure:
+ *  - #pgsc-popup is an empty anchor: the Knockout scope inside it renders the
+ *    dialog only while it is open (pages may be FPC cached, so visibility is
+ *    decided client side from the customer-data sections). Nothing is hidden
+ *    with inline styles - the overlay is simply not in the DOM until then.
+ *  - registerRules contains the PUBLIC Register Coupon rule cards (safe for
+ *    FPC cached pages); issued codes are delivered client side by the
+ *    signup-coupons section.
+ *  - Copy and links live in Popup::getComponentConfig() so they stay
+ *    translatable and store-url based.
+ */
+
+/** @var \PortGame\SignupCoupon\Block\Popup $block */
+
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<?php if ($block->canShowRegisterPopup()): ?>
+    <div id="pgsc-popup" class="pgsc-popup" data-bind="scope: 'pgscSignupCoupon'">
+        <!-- ko template: { name: 'PortGame_SignupCoupon/signup-popup' } --><!-- /ko -->
+    </div>
+    <script type="text/x-magento-init">
+        {
+            "*": {
+                "Magento_Ui/js/core/app": <?= /* @noEscape */ json_encode(
+                    ['components' => ['pgscSignupCoupon' => $block->getComponentConfig()]],
+                    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
+                ) ?>
+            }
+        }
+    </script>
+<?php endif; ?>
