@@ -246,6 +246,9 @@
 @select__color: @folix-input-text;
 
 //  Form element
+//  注：@form-element-input__color 框架默认值 false（完全不输出 color，浏览器默认
+//      黑字），与上方 @select__color 同坑——深色输入框内文字不可见，必须显式指定
+@form-element-input__color: @folix-input-text;
 @form-element-input__background: @folix-input-bg;
 @form-element-input__border-color: @folix-input-border;
 @form-element-input__border-radius: 6px;

@@ -3,90 +3,166 @@
 /**
  * Folix Game Theme - Default Layout
  * 
- * 头部结构（严格按原型）：
+ * 头部结构（2026-12-10 头部改造，参考 gamebar.gg）：
  * 
- * Top Bar (header.panel) - 深蓝渐变背景，高度40px
- * ├── 左侧：新闻、奖励、支持链接
- * └── 右侧：APP下载、语言切换
- * 
- * Main Bar (header.content) - 白色背景，高度70px，底部橙色边框3px
+ * 主条 (header.content > folix-nav-container) - 深色一体
  * ├── Logo
- * ├── 导航菜单
- * ├── 搜索框
- * └── 登录按钮
+ * ├── 中央搜索框
+ * ├── 语言货币切换
+ * └── Log in/Sign up CTA（点击弹 Mageplaza popup，登录/注册/第三方一体）
  * 
+ * 菜单条 (folix.header.nav 内 flex 换行) - 菜单项靠左 + minicart 靠右
+ * 
+ * Top Bar 已删除；移动端两行式（行1 汉堡+logo+语言+minicart，行2 搜索），
+ * 登录入口在抽屉 ACCOUNT tab（Mageplaza popup 拦截）。
  * 注意：跑马灯不在header内，可能在page.top区域
  */
 -->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
-        <!-- =================================================================
-             TOP BAR - 顶部栏
-             深蓝渐变背景，高度40px
-             左侧：链接 | 右侧：APP + 语言切换
-             ================================================================= -->
-        
-        <referenceContainer name="header.panel">
-            <!-- 左侧链接容器 -->
-            <container name="folix.top.left" label="Folix Top Left Links" htmlTag="div" htmlClass="header-links-left" before="-" />
-            
-            <!-- 中间容器（跑马灯或留空） -->
-            <container name="folix.top.center" label="Folix Top Center" htmlTag="div" htmlClass="header-links-center" after="folix.top.left" />
-            
-            <!-- 右侧容器 -->
-            <container name="folix.top.right" label="Folix Top Right" htmlTag="div" htmlClass="header-links-right" after="folix.top.center"  />
-        </referenceContainer>
-        
-        <!-- 移除不需要的原生元素 -->
-        <!-- 注意：不要移除 header.links，它在移动端会显示在 Account 标签页中 -->
-        <referenceBlock name="skip_to_content" remove="true" />
-        <referenceBlock name="catalog.compare.link" remove="true" />
-        <referenceBlock name="top.search"  remove="true" />   
-        
-        <!-- 移动语言切换到右侧容器 -->
-        <move element="store_language" destination="folix.top.right" />
-        
-        <!-- 左侧链接内容 -->
-        <referenceContainer name="folix.top.left" >
-            <block class="Magento\Framework\View\Element\Template" name="folix.top.links" template="Magento_Theme::html/header/links-top-left.phtml" before="-" >
-               <block class="Magento\Cms\Block\Block" name="folix.moblie.account" as="folix.account">
+<!-- =================================================================
+     HEADER - 2026-12-10 头部改造（gamebar 式：主条 + 菜单条，Top Bar 删除）
+     桌面：
+       行 1 主条  logo | 中央搜索 | EN|HKD | Log in/Sign up CTA
+       行 2 菜单条  菜单项（靠左）+ minicart（靠右）
+     移动：
+       行 1  汉堡 + logo | EN|HKD + minicart（登录在抽屉 ACCOUNT tab）
+       行 2  搜索独占一行
+     登录/注册 CTA 点击弹 Mageplaza popup（link_trigger 命中 .authorization-link）；
+     独立注册页/登录页保留兼容（不在拦截范围，直接访问正常跳转）。
+     ================================================================= -->
+
+<!-- 语言货币先 move 出 Top Bar（必须在 panel remove 之前，否则被连带删除） -->
+
+<!-- Top Bar 内容清空（语言已 move 出，故不 remove header.panel——Magento 的
+     remove 在组装期先于子主题 move 执行，remove panel 会连带删除 store_language；
+     panel 保留为空壳，无内容即无高度） -->
+<referenceBlock name="folix.top.links" remove="true"/>
+<!-- 注意：folix.top.* 三容器不能 remove——Magento 的 remove 在组装期先于尾部 move
+     执行，会连带删除尚在容器内的 store_language（语言切换）；容器清空后为空壳，
+     无内容即无高度，页面无视觉影响 -->
+<referenceContainer name="folix.top.left" />
+<referenceContainer name="folix.top.center" />
+<referenceContainer name="folix.top.right" />
+
+<!-- 移除不需要的原生元素 -->
+<!-- 语言/货币改为组合按钮+弹窗（langcurModal，gamebar 式 "EN | HKD"），
+     原生 store_language / currency 两个独立 switcher 下拉不再使用 -->
+<!-- 注意：不要移除 header.links，它在移动端会显示在 Account 标签页中 -->
+<referenceBlock name="skip_to_content" remove="true" />
+<referenceBlock name="catalog.compare.link" remove="true" />
+<referenceBlock name="top.search"  remove="true" />
+<referenceBlock name="store.settings" remove="true" />
+<referenceBlock name="store_language" remove="true" />
+<referenceBlock name="currency" remove="true" />
+
+<referenceContainer name="header-wrapper">
+    <!-- 主条容器（行 1） -->
+    <container name="folix.header.nav" htmlTag="div" htmlClass="folix-nav-container">
+        <!-- 登录/注册 CTA：authorization-link 命中 Mageplaza link_trigger(.authorization-link)
+             点击弹 popup（邮箱登录/注册切换 + Google/Discord 第三方一体）；
+             移动端 CSS 隐藏（登录入口在抽屉 ACCOUNT tab，不占头部）。
+             登录态：原生 Account\Customer 块渲染头像 welcome 下拉（复用原生
+             customer.phtml 机制 + dropdown widget），菜单=My Account/My Key/
+             My Coupon/My Orders/My Wishlist/Sign Out（SortLinkInterface path/label
+             同客户中心侧栏先例）；authorization-header 模板登录态不输出，
+             Sign Out 只出现在下拉菜单内 -->
+        <container name="folix.header.auth" htmlTag="div" htmlClass="folix-header-auth">
+            <block class="Magento\Customer\Block\Account\Customer" name="folix.header.customer"
+                   template="Magento_Customer::account/customer.phtml">
+                <block class="Magento\Customer\Block\Account\SortLinkInterface" name="folix.header.my-account">
                     <arguments>
-                        <argument name="block_id" xsi:type="string">header-left-content</argument>
+                        <argument name="label" xsi:type="string" translate="true">My Account</argument>
+                        <argument name="path" xsi:type="string">customer/account</argument>
                     </arguments>
                 </block>
+                <block class="Magento\Customer\Block\Account\SortLinkInterface" name="folix.header.my-key">
+                    <arguments>
+                        <argument name="label" xsi:type="string" translate="true">My Key</argument>
+                        <argument name="path" xsi:type="string">folix/game_keys</argument>
+                    </arguments>
+                </block>
+                <block class="Magento\Customer\Block\Account\SortLinkInterface" name="folix.header.my-coupon">
+                    <arguments>
+                        <argument name="label" xsi:type="string" translate="true">My Coupon</argument>
+                        <argument name="path" xsi:type="string">signupcoupon/coupons/index</argument>
+                    </arguments>
+                </block>
+                <block class="Magento\Customer\Block\Account\SortLinkInterface" name="folix.header.my-orders">
+                    <arguments>
+                        <argument name="label" xsi:type="string" translate="true">My Orders</argument>
+                        <argument name="path" xsi:type="string">sales/order/history</argument>
+                    </arguments>
+                </block>
+                <block class="Magento\Customer\Block\Account\SortLinkInterface" name="folix.header.my-wishlist">
+                    <arguments>
+                        <argument name="label" xsi:type="string" translate="true">My Wishlist</argument>
+                        <argument name="path" xsi:type="string">wishlist</argument>
+                    </arguments>
+                </block>
+                <block class="Magento\Customer\Block\Account\AuthorizationLink"
+                       name="folix.header.customer.signout"
+                       template="Magento_Customer::account/link/authorization-menu.phtml"/>
             </block>
-        </referenceContainer>
-     
-       <referenceContainer name="header-wrapper">
-             <container name="folix.header.nav"  htmlTag="div" htmlClass="folix-nav-container" />
-         </referenceContainer>
-         <referenceBlock  name="store.settings" remove="true" />
+            <block class="Magento\Customer\Block\Account\AuthorizationLink"
+                   name="folix.header.authorization-link"
+                   template="Magento_Customer::account/link/authorization-header.phtml"/>
+        </container>
 
-         <referenceBlock name="navigation.sections" >
-            
-                <block class="Magento\Framework\View\Element\Template" name="folix.top.search" as="topSearch"  template="Magento_Search::form.mini.phtml">
-                <arguments>
-                    <argument name="configProvider" xsi:type="object">Magento\Search\ViewModel\ConfigProvider</argument>
-                    <argument name="additionalSearchFormData" xsi:type="object">Magento\Search\ViewModel\AdditionalSearchFormData</argument>
-                </arguments>
-            </block>
-             <!--mobile account-->
-            <referenceBlock class="Magento\Customer\Block\Account\Customer" name="store.links" group="navigation-sections" template="Magento_Customer::account/mobile-account-container.phtml">
-                <block class="Magento\Customer\Block\Account\AuthorizationLink" name="authorization-link-mobile"
-                   template="Magento_Customer::account/link/mobile-authorization.phtml"/>
-            </referenceBlock> 
-            
-         </referenceBlock>
-          
+        <!-- 换行符：桌面 flex-wrap 中强制其后元素（菜单条）换行 -->
+        <block class="Magento\Framework\View\Element\Template" name="folix.header.row-break"
+               template="Magento_Theme::html/header/row-break.phtml"/>
+    </container>
+</referenceContainer>
 
-        <move element="navigation.sections" destination="folix.header.nav" />
-           
-       
-        <move element="logo" destination="folix.header.nav" before="-" />
-             <!-- Body Class -->
-        <move element="minicart"  destination="folix.header.nav" after="-" />
+<!-- 抽屉内容组：搜索（桌面主条/移动行 2 由 CSS 排布）+ 移动 ACCOUNT tab -->
+<referenceBlock name="navigation.sections" >
+    <block class="Magento\Framework\View\Element\Template" name="folix.top.search" as="topSearch"  template="Magento_Search::form.mini.phtml">
+        <arguments>
+            <argument name="configProvider" xsi:type="object">Magento\Search\ViewModel\ConfigProvider</argument>
+            <argument name="additionalSearchFormData" xsi:type="object">Magento\Search\ViewModel\AdditionalSearchFormData</argument>
+        </arguments>
+    </block>
+    <!--mobile account-->
+    <referenceBlock class="Magento\Customer\Block\Account\Customer" name="store.links" group="navigation-sections" template="Magento_Customer::account/mobile-account-container.phtml">
+        <block class="Magento\Customer\Block\Account\AuthorizationLink" name="authorization-link-mobile"
+            template="Magento_Customer::account/link/mobile-authorization.phtml"/>
+    </referenceBlock>
+</referenceBlock>
 
-        <referenceBlock name="footer_links">
+<!-- 语言/货币组合切换（gamebar 式：触发按钮 "EN | HKD" + 弹窗选择，langcurModal JS）。
+     数据复用原生块：Switcher(store 视图+redirect URL) / Currency(货币列表+切换 action) -->
+<block class="Magento\Framework\View\Element\Template" name="folix.header.langcur"
+       template="Magento_Theme::html/header/langcur.phtml">
+    <arguments>
+        <argument name="view_model" xsi:type="object">Magento\Store\ViewModel\SwitcherUrlProvider</argument>
+    </arguments>
+    <block class="Magento\Store\Block\Switcher" name="folix.header.langcur.store" as="langcur.store">
+        <arguments>
+            <argument name="view_model" xsi:type="object">Magento\Store\ViewModel\SwitcherUrlProvider</argument>
+        </arguments>
+    </block>
+    <block class="Magento\Directory\Block\Currency" name="folix.header.langcur.currency" as="langcur.currency"
+           template="Magento_Directory::currency.phtml"/>
+</block>
+
+<!-- 主条元素编排：logo 最先、minicart 最后；搜索/语言/CTA 插入中部；
+     桌面行 2（菜单条）/移动行 2（搜索）的排布由 _header.less flex-wrap 实现 -->
+
+<!-- 主条元素编排（稳定锚方案：move 执行序 = 元素在布局中的出现序而非声明序
+      （GeneratorPool 按 scheduledElements 遍历），故锚必须选"执行时已在容器"的元素：
+      - minicart 出现序最早（Checkout 模块），after="-" 殿尾；sections before=minicart；
+      - auth/row-break 是 folix.header.nav 容器的声明子块，始终在容器内，
+        logo/搜索/语言货币 before=folix.header.auth 依次前插；
+      最终 DOM：logo → 搜索 → 语言货币 → CTA → row-break → 菜单条 → minicart；
+      桌面行 2（菜单条）/移动行 2（搜索）的换行由 _header.less flex-wrap 实现） -->
+<move element="minicart" destination="folix.header.nav" after="-" />
+<move element="navigation.sections" destination="folix.header.nav" before="minicart" />
+<move element="logo" destination="folix.header.nav" before="folix.header.auth" />
+<move element="folix.top.search" destination="folix.header.nav" before="folix.header.auth" />
+<move element="folix.header.langcur" destination="folix.header.nav" before="folix.header.auth" />
+
+<referenceBlock name="footer_links">
            <referenceBlock name="search-term-popular-link" remove="true" />
            <referenceBlock name="sales-guest-form-link" remove="true" />
            <referenceBlock name="catalog-search-advanced-link" remove="true" />

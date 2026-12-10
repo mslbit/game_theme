@@ -1,0 +1,21 @@
+<?php
+/**
+ * 头部原位登录 CTA：未登录输出 Sign In（点击弹 Mageplaza popup）；
+ * 登录态不输出（Sign Out 收进 folix.header.customer welcome 下拉菜单，
+ * 避免 Sign Out 独立按钮出现在头部）。
+ *
+ * @var \Magento\Customer\Block\Account\AuthorizationLink $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+if ($block->isLoggedIn()) {
+    return;
+}
+?>
+<li class="link authorization-link folix-auth-link" data-label="<?= $escaper->escapeHtml(__('or')) ?>">
+    <a <?= /* @noEscape */ $block->getLinkAttributes() ?>>
+        <svg class="folix-user-icon" width="18" height="18" viewBox="0 0 18 18">
+            <path d="M9 9C11.21 9 13 7.21 13 5C13 2.79 11.21 1 9 1C6.79 1 5 2.79 5 5C5 7.21 6.79 9 9 9ZM9 11C6.33 11 1 12.34 1 15V17H17V15C17 12.34 11.67 11 9 11Z" fill="currentColor"/>
+        </svg>
+        <span><?= $escaper->escapeHtml(__('Sign In')) ?></span>
+    </a>
+</li>

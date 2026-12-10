@@ -1,0 +1,19 @@
+<?php
+/**
+ * welcome 下拉菜单内 Sign Out：登录态输出纯文字项（data-post POST logout）；
+ * 未登录不输出（customer.phtml 未登录不渲染子块，双保险）。
+ *
+ * @var \Magento\Customer\Block\Account\AuthorizationLink $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+if (!$block->isLoggedIn()) {
+    return;
+}
+$dataPostParam = sprintf(" data-post='%s'", $block->getPostParams());
+?>
+<li class="link authorization-link customer-menu-signout">
+    <a <?= /* @noEscape */ $block->getLinkAttributes() ?>
+       <?= /* @noEscape */ $dataPostParam ?>>
+        <span><?= $escaper->escapeHtml($block->getLabel()) ?></span>
+    </a>
+</li>

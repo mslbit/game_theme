@@ -15,8 +15,16 @@
     <div class="folix-moblie-customer-welcome">
         <div class="customer-menu-moblie">
             <div class="user-menu">
+                <!-- 菜单链接与 PC 端 welcome 下拉保持一致（My Account/My Key/
+                     My Coupon/My Orders/My Wishlist + divider + Sign Out） -->
                 <a href="<?= $escaper->escapeUrl($block->getUrl('customer/account')) ?>">
                     <span><?= $escaper->escapeHtml(__('My Account')) ?></span>
+                </a>
+                <a href="<?= $escaper->escapeUrl($block->getUrl('folix/game_keys')) ?>">
+                    <span><?= $escaper->escapeHtml(__('My Key')) ?></span>
+                </a>
+                <a href="<?= $escaper->escapeUrl($block->getUrl('signupcoupon/coupons/index')) ?>">
+                    <span><?= $escaper->escapeHtml(__('My Coupon')) ?></span>
                 </a>
                 <a href="<?= $escaper->escapeUrl($block->getUrl('sales/order/history')) ?>">
                     <span><?= $escaper->escapeHtml(__('My Orders')) ?></span>

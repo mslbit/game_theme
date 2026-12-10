@@ -1,0 +1,102 @@
+<?php
+/**
+ * Folix Game Theme - 语言/货币组合切换（仿 gamebar.gg）
+ *
+ * 头部触发按钮 "EN | HKD"（竖线分割），点击弹原生 modal：
+ * Language select（store 视图）+ Currency select（允许货币）+ Confirm。
+ * Confirm 语义：
+ *  - 仅语言变更 → 跳 store redirect（GET，SwitcherUrlProvider 签名 URL）
+ *  - 仅货币变更 → POST directory/currency/switch
+ *  - 双变更 → 先跳语言，sessionStorage 标记目标货币，落地页自动补切
+ *
+ * 数据全部复用原生块（不造轮子）：
+ *  - Magento\Store\Block\Switcher + SwitcherUrlProvider（语言/redirect URL）
+ *  - Magento\Directory\Block\Currency（货币列表/切换 action）
+ */
+
+/** @var \Magento\Framework\View\Element\Template $block */
+/** @var \Magento\Store\Block\Switcher $langSwitcher */
+/** @var \Magento\Directory\Block\Currency $currencySwitcher */
+
+$langSwitcher = $block->getChildBlock('langcur.store');
+$currencySwitcher = $block->getChildBlock('langcur.currency');
+
+$stores = $langSwitcher ? $langSwitcher->getStores() : [];
+$currencies = $currencySwitcher ? $currencySwitcher->getCurrencies() : [];
+
+// 单 store 且单货币时无切换意义，整体不渲染
+if (count($stores) < 2 && count($currencies) < 2) {
+    return;
+}
+
+$currentStoreId = $langSwitcher ? $langSwitcher->getCurrentStoreId() : 0;
+$currentStoreCode = $langSwitcher ? $langSwitcher->getCurrentStoreCode() : '';
+$currentStoreName = $langSwitcher ? $langSwitcher->getStoreName() : '';
+$currentCurrencyCode = $currencySwitcher ? $currencySwitcher->getCurrentCurrencyCode() : '';
+
+// 触发按钮语言短标签：拉丁文取前两字母大写（English→EN），其他取前两字符（中文→中文）
+$shortLabel = static function (string $name): string {
+    return preg_match('/^[A-Za-z]/', $name)
+        ? strtoupper(substr($name, 0, 2))
+        : mb_substr($name, 0, 2);
+};
+
+// 货币名称（原生格式 "CODE - Name"，中文显示依赖翻译包）
+$currencyName = static function (string $code) use ($currencies): string {
+    return isset($currencies[$code]) && $currencies[$code] !== ''
+        ? $code . ' - ' . $currencies[$code]
+        : $code;
+};
+
+$jsConfig = [
+    'currencySwitchUrl' => $currencySwitcher ? $currencySwitcher->getSwitchUrl() : '',
+    'currentStoreCode' => $currentStoreCode,
+    'currentCurrency' => $currentCurrencyCode,
+];
+?>
+<div class="folix-langcur">
+    <button type="button" class="folix-langcur-trigger"
+            data-mage-init='{"langcurModal": <?= /* @noEscape */ json_encode($jsConfig) ?>}'>
+        <span class="folix-langcur-lang"><?= $block->escapeHtml($shortLabel($currentStoreName)) ?></span>
+        <span class="folix-langcur-sep"></span>
+        <span class="folix-langcur-currency"><?= $block->escapeHtml($currentCurrencyCode) ?></span>
+    </button>
+</div>
+
+<?php if (count($stores) > 1 || count($currencies) > 1) : ?>
+<!-- style="display:none" 官方防闪先例（authentication-popup 同款）：
+     modal widget 初始化前容器以裸 div 形式在页面流中显示造成刷新闪烁；
+     openModal 时 widget 调 element.show() 清内联 display，打开不受影响 -->
+<div id="folix-langcur-modal" class="folix-langcur-modal-content" style="display: none;">
+    <?php if (count($stores) > 1) : ?>
+        <div class="folix-langcur-field">
+            <label for="folix-langcur-lang-select"><?= $block->escapeHtml(__('Language')) ?></label>
+            <select id="folix-langcur-lang-select" class="folix-langcur-lang-select">
+                <?php foreach ($stores as $store) : ?>
+                    <option value="<?= $block->escapeHtmlAttr($store->getCode()) ?>"
+                            data-url="<?= $block->escapeUrl($block->getData('view_model')->getTargetStoreRedirectUrl($store)) ?>"
+                        <?= $store->getId() == $currentStoreId ? 'selected="selected"' : '' ?>>
+                        <?= $block->escapeHtml($store->getName()) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+    <?php endif; ?>
+    <?php if (count($currencies) > 1) : ?>
+        <div class="folix-langcur-field">
+            <label for="folix-langcur-currency-select"><?= $block->escapeHtml(__('Currency')) ?></label>
+            <select id="folix-langcur-currency-select" class="folix-langcur-currency-select">
+                <?php foreach ($currencies as $code => $name) : ?>
+                    <option value="<?= $block->escapeHtmlAttr($code) ?>"
+                        <?= $code === $currentCurrencyCode ? 'selected="selected"' : '' ?>>
+                        <?= $block->escapeHtml($currencyName($code)) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+    <?php endif; ?>
+    <button type="button" class="folix-langcur-confirm action primary">
+        <?= $block->escapeHtml(__('Confirm')) ?>
+    </button>
+</div>
+<?php endif; ?>

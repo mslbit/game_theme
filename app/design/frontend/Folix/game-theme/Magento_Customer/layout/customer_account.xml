@@ -7,6 +7,12 @@
 -->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
+        <!-- 客户中心页面头部移除主条搜索框与语言/货币切换按钮
+             （个人中心有侧栏导航，头部保持精简；首页等其他页面不受影响。
+              remove 在组装期先于 move 执行，块删除后 default.xml 的 move
+              静默失效，无 broken reference） -->
+        <referenceBlock name="folix.top.search" remove="true"/>
+        <referenceBlock name="folix.header.langcur" remove="true"/>
         <referenceBlock name="customer_account_navigation">
             <referenceBlock name="customer-account-navigation-downloadable-products-link" remove="true"/>
             <referenceBlock name="customer-account-navigation-address-link" remove="true"/>>

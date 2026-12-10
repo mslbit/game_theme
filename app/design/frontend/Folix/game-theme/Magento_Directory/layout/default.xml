@@ -7,6 +7,8 @@
 -->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
-         <move element="currency" destination="folix.top.right" after="store_language" />
-    </body>
+    <!-- 货币切换器的 move 编排统一在 Magento_Theme/layout/default.xml 的主 move 链中
+         （声明序控制 DOM 序；此处曾 move 到 folix.top.right——容器从未定义被静默忽略，
+         致 currency 留在 header.panel 而新头部不输出 panel，货币切换器丢失） -->
+</body>
 </page>

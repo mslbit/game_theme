@@ -1,406 +1,548 @@
-// /**
-//  * Folix Game Theme - Header Styles
-//  *
-//  * 模块：Magento_Theme
-//  * 位置：Magento_Theme/web/css/source/Magento_Theme/_header.less
-//  *
-//  * 电竞风格：深色背景 + 金色/橙色强调色
-//  * 响应式断点：768px
-//  */
+//
+//  Folix Game Theme - Header
+//  2026-12-10 头部改造（参考 gamebar.gg）：Top Bar 删除，改为深色一体
+//  主条 + 菜单条；移动端两行式（行1 汉堡+logo+语言+minicart，行2 搜索），
+//  登录入口在抽屉 ACCOUNT tab（Mageplaza popup 拦截 header.links 链接）。
+//
+//  DOM 编排（default.xml move 链）：
+//    folix-nav-container > logo, .block-search, .switcher,
+//      .folix-header-auth, .folix-row-break, .sections.nav-sections, minicart
+//  桌面排布（flex-wrap）：
+//    行 1 = logo + 搜索(flex-grow) + 语言 + 登录 CTA
+//    行 2 = 菜单条(sections：菜单靠左) + minicart(靠右)
+//  移动排布：
+//    行 1 = 汉堡(sections title) + logo + 语言 + minicart
+//    行 2 = 搜索独占一行；登录 CTA 隐藏（ACCOUNT tab 承载）
+//
+// ============================================================================
 
-& when(@media-common = true) {
-    // ============================================================================
-//  PAGE HEADER
-//  ============================================================================
+//
+//  基础区（mobile-first，通用）
+//  _____________________________________________
 
 .page-header {
-   background: @folix-gradient-header-page;
-    border-bottom: 2px solid @folix-border-gold;
+    background: @folix-bg-page;
+    border-bottom: 1px solid @folix-border;
     box-shadow: 0 4px 20px @folix-opacity-dark-30;
     position: sticky;
     top: 0;
     z-index: 99;
+}
 
-    // Top Bar
-    .panel.wrapper {
-        background: @header-panel__background-color;
-        border-bottom: 1px solid @folix-border !important;
+.header.content {
+    padding: 10px 20px;
 
-        .panel.header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-       
-            margin: 0 auto;
-            padding: 10px 5px;
-            min-height: 44px;
+    .folix-nav-container {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        width: 100%;
+        position: relative;
+        row-gap: 10px;
+        column-gap: 14px;
 
+        // 行 1 左：Logo
+        .logo {
+            order: 1;
+            flex-shrink: 0;
+            margin: 0;
 
-            // Left Links
-            .header-links-left {
+            img {
+                max-height: 44px;
+            }
+        }
+
+        // 行 1 中：搜索（桌面 flex-grow 拉伸；移动 100% 独占行 2）
+        .block-search {
+            order: 2;
+            flex: 1 1 auto;
+            min-width: 200px;
+            margin: 0;
+
+            .form.minisearch {
+                position: relative;
                 display: flex;
                 align-items: center;
-                gap: 20px;
-                flex: 0 0 auto;
 
-                .header-links-top {
+                // 整体容器 - 圆角胶囊设计（gamebar 风）
+                background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+                border-radius: 50px;
+                padding: 4px;
+                box-shadow:
+                    @folix-shadow-search,
+                    inset 0 1px 0 @folix-opacity-white-5;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+                &:focus-within {
+                    box-shadow: @folix-shadow-search-focus;
+                    transform: translateY(-2px);
+                }
+
+                .field.search {
+                    flex: 1;
+                    display: flex;
+
+                    > label {
+                        display: none;
+                    }
+
+                    .control {
+                        flex: 1;
+                        position: relative;
+                        background: transparent;
+                        border: none;
+                        border-radius: 0;
+                        overflow: visible;
+
+                        input {
+                            width: 100%;
+                            height: 40px;
+                            padding: 0 20px;
+                            background: transparent;
+                            border: none;
+                            color: #ffffff;
+                            font-size: 14px;
+                            font-weight: 400;
+                            letter-spacing: 0.3px;
+
+                            &::placeholder {
+                                color: #64748b;
+                                transition: all 0.3s ease;
+                            }
+
+                            &:focus::placeholder {
+                                color: #94a3b8;
+                            }
+        }
+    }
+}
+
+                .actions {
                     display: flex;
                     align-items: center;
-                    gap: 24px;
 
-                    li {
-                        a {
-                            display: inline-flex;
-                            align-items: center;
-                            gap: 6px;
-                            color: @folix-text-secondary;
-                            font-size: 13px;
-                            font-weight: 500;
-                            transition: color @folix-transition;
+                    .action.search {
+                        position: relative;
+                        height: 40px;
+                        min-width: 80px;
+                        padding: 0 16px;
+                        background: linear-gradient(135deg, @folix-opacity-gold-90 0%, @folix-opacity-gold-90 100%);
+                        border: none;
+                        border-radius: 50px;
+                        color: #16213e;
+                        font-weight: 600;
+                        font-size: 0;
+                        cursor: pointer;
+                        overflow: hidden;
+                        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
-                            &:hover {
-                                color: @folix-secondary;
-                                text-shadow: 0 0 10px @folix-opacity-gold-30;
+                        &::before {
+                            content: '\1F50D';
+                            font-size: 18px;
+                            position: relative;
+                            z-index: 1;
+                            filter: drop-shadow(0 2px 4px @folix-opacity-dark-20);
+                        }
+
+                        &::after {
+                            content: '';
+                            position: absolute;
+                            top: 0;
+                            left: -100%;
+                            width: 100%;
+                            height: 100%;
+                            background: linear-gradient(90deg, transparent, @folix-opacity-white-40, transparent);
+                            transition: left 0.6s ease;
+                        }
+
+                        span {
+                            display: none;
+                        }
+
+                        &:hover:not(:disabled) {
+                            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+                            box-shadow:
+                                0 4px 16px @folix-opacity-gold-40,
+                                0 2px 8px @folix-opacity-gold-30;
+                            transform: scale(1.05);
+
+                            &::after {
+                                left: 100%;
                             }
+                        }
 
-                            .link-icon {
-                                font-size: 14px;
-                            }
+                        &:active:not(:disabled) {
+                            transform: scale(0.98);
+                            box-shadow:
+                                0 2px 8px @folix-opacity-gold-30,
+                                0 1px 4px @folix-opacity-gold-20;
+                        }
+
+                        &:disabled {
+                            opacity: 0.4;
+                            cursor: not-allowed;
                         }
                     }
                 }
             }
 
-            // Right Links
-            .header-links-right {
-                display: flex;
-                align-items: center;
-                flex: 1;
-                flex-flow: row-reverse;
-                gap: 16px;
+            // Search Autocomplete Dropdown
+            .search-autocomplete {
+                position: absolute;
+                top: 100%;
+                left: 4px;
+                right: 4px;
+                margin-top: 8px;
+                background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+                border: 1px solid @folix-border-gold;
+                border-radius: @folix-radius-lg;
+                box-shadow:
+                    0 8px 32px @folix-opacity-dark-50,
+                    0 0 0 1px @folix-opacity-gold-10;
+                z-index: 100;
+                overflow: hidden;
 
-                // App Link
-                .app-download-link {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 6px;
-                    color: @folix-text-secondary;
-                    font-size: 13px;
-                    font-weight: 500;
-                    padding: 6px 12px;
-                    border: 1px solid @folix-border;
-                    border-radius: @folix-radius-md;
-                    transition: all @folix-transition;
+                ul {
+                    list-style: none;
+                    margin: 0;
+                    padding: 8px 0;
+                    max-height: 300px;
+                    overflow-y: auto;
 
-                    &:hover {
-                        color: @folix-secondary;
-                        border-color: @folix-border-gold;
-                        box-shadow: @folix-shadow-gold;
-                    }
-                }
-
-                // Language Switcher
-                .switcher {
-                    position: relative;
-
-                    .switcher-label {
-                        display: none;
+                    &::-webkit-scrollbar {
+                        width: 6px;
                     }
 
-                    .switcher-trigger {
-                        cursor: pointer;
-                        display: inline-flex;
-                        align-items: center;
-                        gap: 6px;
-                        padding: 6px 14px;
-                        background: @folix-bg-light;
-                        border: 1px solid @folix-border;
-                        border-radius: @folix-radius-md;
-                        color: @folix-text-secondary;
-                        font-size: 13px;
-                        transition: all @folix-transition;
+                    &::-webkit-scrollbar-track {
+                        background: @folix-opacity-white-5;
+                    }
+
+                    &::-webkit-scrollbar-thumb {
+                        background: @folix-opacity-gold-30;
+                        border-radius: 3px;
 
                         &:hover {
+                            background: @folix-opacity-gold-50;
+                        }
+                    }
+
+                    li {
+                        padding: 12px 20px;
+                        color: @folix-text-primary;
+                        font-size: 14px;
+                        cursor: pointer;
+                        transition: all @folix-transition;
+                        border-left: 3px solid transparent;
+
+                        &:hover,
+                        &.selected {
+                            background: @folix-opacity-gold-10;
+                            border-left-color: @folix-secondary;
                             color: @folix-secondary;
-                            border-color: @folix-border-gold;
-                        }
-                    }
-
-                    .switcher-dropdown {
-                      
-                        background: @folix-bg-card;
-                        border: 1px solid @folix-border;
-                        border-radius: @folix-radius-md;
-                        box-shadow: @folix-shadow-xl;
-                        margin-top: 0;
-
-                        li {
-                            a {
-                                display: block;
-                                padding: 10px 16px;
-                                color: @folix-text-secondary;
-                                font-size: 13px;
-
-                                &:hover {
-                                    background: @folix-bg-light;
-                                    color: @folix-secondary;
-                                }
-                            }
-                        }
-                    }
-
-                    &:hover .switcher-dropdown {
-                        display: block;
-                    }
-                }
-
-                // Header Links - Login/Reg
-                .header.links {
-                    display: flex;
-                    align-items: center;
-                    gap: 12px;
-                    margin: 0;
-                    padding: 0;
-                    list-style-type: none;
-
-                    > li {
-                        margin: 0;
-                        padding: 0;
-                        > a {
-                            display: inline-flex;
-                            align-items: center;
-                            border: 0;
-                            margin: 0;
-                            padding: 8px 14px;
-                            font-size: 13px;
-                            font-weight: 600;
-                            border-radius: @folix-radius-md;
-                            transition: all @folix-transition;
                         }
 
-                        &.authorization-link {
-                            > a {
-                                background: @folix-btn-primary-bg;
-                                color: @folix-btn-primary-text;
-                                box-shadow: @folix-shadow-gold;
-                                text-decoration: none;
-                 
-                                &:hover {
-                                    transform: translateY(-2px);
-                                    box-shadow: 0 4px 30px @folix-opacity-gold-50;
-                                }
-                            }
+                        .qs-option-name {
+                            color: @folix-text-primary;
+                            font-weight: 500;
                         }
 
-                        &:not(.authorization-link) {
-                            > a {
-                                background: transparent;
-                                border: 1px solid @folix-secondary;
-                                color: @folix-secondary;
-                              
-                                &:hover {
-                                    background: @folix-opacity-red-10;
-                                }
-                            }
-                        }
-                    }
-
-                    .greet.welcome {                       
-                         display: none; // 显示图标
-                        margin: 0 8px;
-                        vertical-align: middle;
-
-                        .folix-header-user-avatar {
-                            display: inline-block;
-                            width: 36px;
-                            height: 36px;
-                            min-width: 36px; // 防止被压缩
-                            min-height: 36px;
-                            border-radius: 50%;
-                            background: linear-gradient(135deg, @folix-secondary 0%, @folix-secondary-dark 100%);
-                            color: black;
-                            text-align: center;
-                            line-height: 36px;
-                            transition: all @folix-transition;
-                            box-shadow: 0 2px 8px @folix-opacity-gold-30;
-
-                            &:hover {
-                                transform: scale(1.05);
-                                box-shadow: 0 4px 12px @folix-opacity-gold-50;
-                            }
-
-                            .folix-header-user-icon {
-                                width: 22px;
-                                height: 22px;
-                                vertical-align: middle;
-                            }
+                        &:hover .qs-option-name,
+                        &.selected .qs-option-name {
+                            color: @folix-text-on-gold;
                         }
 
-                        .logged-in {
-                            display: none; // 隐藏文本
-                        }
-
-                        .not-logged-in {
-                            display: inline; // 未登录时显示Welcome文本
-                            color: @folix-text-secondary;
-                            font-size: 13px;
-                            line-height: 36px;
-                        }
-                    }
-
-                    // 用户菜单按钮样式
-                    .customer-welcome.folix-customer-welcome {
-                        display: inline-block;
-                        margin-left: 4px;
-                        vertical-align: middle;
-
-                        .folix-avar {
-                            display: inline-block;
-                            width: 40px;
-                            height: 40px;
-                            min-width: 40px;
-                            min-height: 40px;
-                            border-radius: 50%;
-                            background: linear-gradient(135deg, @folix-secondary 0%, @folix-secondary-dark 100%);
-                            color: @folix-primary-dark;
-                            text-align: center;
-                            line-height: 40px;
-                            transition: all @folix-transition;
-                            box-shadow: 0 2px 8px @folix-opacity-gold-30;
-                            cursor: pointer;
-
-                            &:hover {
-                                transform: scale(1.05);
-                                box-shadow: 0 4px 12px @folix-opacity-gold-50;
-                            }
-
-                            .folix-header-user-icon {
-                                width: 24px;
-                                height: 24px;
-                                vertical-align: middle;
-                            }
-                        }
-
-                        .customer-name {
-                            display: inline-block;
-                        }
-
-                        // 下拉菜单样式
-                        .customer-menu.folix-user-dropdown {
-                            position: absolute;
-                            top: 100%;
-                            right: 0;
-                            min-width: 200px;
-                            background: @folix-primary-dark;
-                            border: 1px solid @folix-border-gold;
-                            border-radius: @folix-radius-lg;
-                            box-shadow: 0 8px 32px @folix-opacity-dark-40;
-                            margin-top: 8px;
-                            z-index: 999;
-
-                            .user-dropdown-trigger {
-                                display: flex;
-                                align-items: center;
-                                gap: 10px;
-                                padding: 16px;
-                                border-bottom: 1px solid @folix-border;
-
-                                .avatar {
-                                    width: 40px;
-                                    height: 40px;
-                                    border-radius: 50%;
-                                    background: linear-gradient(135deg, @folix-secondary 0%, @folix-secondary-dark 100%);
-                                    color: @folix-primary;
-                                    display: flex;
-                                    align-items: center;
-                                    justify-content: center;
-                                    font-size: 16px;
-                                    font-weight: 700;
-                                }
-
-                                .username {
-                                    flex: 1;
-                                    color: @folix-text-primary;
-                                    font-weight: 600;
-                                }
-
-                                .arrow {
-                                    display: none; // 隐藏箭头
-                                }
-                            }
-
-                            .user-dropdown-menu {
-                                padding: 8px 0;
-
-                                a {
-                                    display: block;
-                                    padding: 10px 16px;
-                                    color: @folix-text-secondary;
-                                    transition: all @folix-transition;
-
-                                    &:hover {
-                                        background: @folix-bg-light;
-                                        color: @folix-secondary;
-                                    }
-
-                                    &.logout {
-                                        color: @folix-accent;
-
-                                        &:hover {
-                                            background: @folix-opacity-red-10;
-                                        }
-                                    }
-                                }
-
-                                .divider {
-                                    height: 1px;
-                                    background: @folix-border;
-                                    margin: 8px 0;
-                                }
-                            }
+                        .amount {
+                            color: @folix-text-muted;
+                            font-size: 12px;
                         }
                     }
                 }
             }
         }
 
-    }
-
-    .header.content {
-         padding: 20px 5px;
-         .folix-nav-container {
-             display: flex;
-             width: 100%;
-             justify-content: space-between;
-             align-items: center;
-             position: relative;
-
-             // Logo
-             .logo {
-                 margin-right: 0;
-                 flex-shrink: 0;
-
-                 img {
-                     max-height: 50px;
-                 }
-             }
-         }
-       
-                // Minicart
-        .minicart-wrapper {
+        // 行 1 右：语言切换（EN | HKD 链接式，切换 store view）
+        .folix-lang-switch {
+            display: flex;
+            align-items: center;
             flex-shrink: 0;
-            position: relative; // 为角标提供定位上下文
 
-            .product-image-container {
-                 display: inline-block;
+            .folix-lang-item {
+                color: @folix-text-secondary;
+                font-size: 13px;
+                font-weight: 600;
+                text-decoration: none;
+                padding: 6px 10px;
+                border-radius: @folix-radius-md;
+                transition: all @folix-transition;
+
+                &:hover {
+                    color: @folix-secondary;
+                }
+
+                &.active {
+                    color: @folix-text-primary;
+                }
             }
 
-            .action.showcart {
-                position: relative; // 确保角标相对于按钮定位
+            .folix-lang-divider {
+                color: @folix-border;
+                font-size: 12px;
+            }
+        }
+
+        // 行 1 右：语言货币组合切换（gamebar 式 "EN | HKD" 触发按钮，点击弹 modal；
+        // 原生两个独立 switcher 下拉已由 langcur 组合块替代，见 langcur.phtml）
+        .folix-langcur {
+            order: 3;
+            flex-shrink: 0;
+            position: relative;
+
+            .folix-langcur-trigger {
+                cursor: pointer;
                 display: inline-flex;
                 align-items: center;
                 gap: 8px;
-                padding: 8px 8px;
+                min-width: 0; // 显式覆盖全局 button min-width:44px
+                // 与 auth 区 Sign In/个人中心按钮同高 38px（welcome 按钮内容行盒
+                // 22px 高于本按钮 svg 18px，padding 补 10px 对齐总高）
+                padding: 10px 14px;
+                background: @folix-bg-light;
+                border: 1px solid @folix-border;
+                border-radius: @folix-radius-md;
+                color: @folix-text-secondary;
+                font-size: 13px;
+                line-height: 1.2;
+                transition: all @folix-transition;
+
+                &:hover {
+                    color: @folix-secondary;
+                    border-color: @folix-border-gold;
+                }
+
+                // 竖线分割（gamebar 式 EN | HKD）
+                .folix-langcur-sep {
+                    width: 1px;
+                    height: 12px;
+                    background: @folix-border;
+                }
+
+                .folix-langcur-currency {
+                    color: @folix-secondary;
+                }
+            }
+        }
+
+        // 行 1 右：登录 CTA / 已登录头像下拉（移动端隐藏，ACCOUNT tab 承载登录）
+        // 注意：authorization.phtml 直接输出 <li class="link authorization-link">，
+        // 没有 ul.header.links 包裹——样式直接挂 .folix-header-auth 下的直接子 li。
+        // 注意必须用 > li：登录态 welcome 下拉的菜单 li 嵌套在 .customer-menu 内，
+        // 不能继承平铺按钮样式（否则菜单项全变成金色胶囊按钮）。
+        .folix-header-auth {
+            order: 4;
+            flex-shrink: 0;
+            margin: 0;
+            padding: 0;
+
+            > li {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+                display: flex;
+                align-items: center;
+
+                > a {
+                    display: inline-flex;
+                    align-items: center;
+                    border: 0;
+                    margin: 0;
+                    padding: 8px 14px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    border-radius: @folix-radius-md;
+                    transition: all @folix-transition;
+                }
+
+                // 未登录：Sign In 亮绿 CTA（点击弹 Mageplaza popup）
+                &.authorization-link {
+                    > a {
+                        background: @folix-btn-primary-bg;
+                        color: @folix-btn-primary-text;
+                        box-shadow: @folix-shadow-gold;
+                        text-decoration: none;
+
+                        &:hover {
+                            transform: translateY(-2px);
+                            box-shadow: 0 4px 30px @folix-opacity-gold-50;
+                        }
+                    }
+                }
+            }
+
+            //  已登录形态：customer-welcome 头像下拉（原生 Account\Customer 块 +
+            //  主题 customer.phtml，触发按钮=人形图标+Hi, {firstname}）
+            .customer-welcome {
+                position: relative;
+                list-style: none;
+                margin: 0;
+                flex-shrink: 0; // 防触发按钮被 flex 容器压缩（greeting 溢出）
+
+                // luma .lib-dropdown mixin 的 chevron 箭头（icon font 未加载时
+                // 显示为方块/残条），触发按钮已自带人形图标，直接隐藏
+                &:before,
+                &:after {
+                    display: none;
+                }
+
+                // 触发按钮：与 Sign In CTA 同体积的金色胶囊
+                // flex-shrink:0 三级防压链（li 内 customer-name→button→greeting）：
+                // ko 后期渲染 greeting 文本时按钮宽度必须随内容撑开，
+                // 否则 text 被压成 1px 裁剪成竖条
+                .customer-name {
+                    cursor: pointer;
+                    flex-shrink: 0;
+
+                    .action.switch {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
+                        min-width: 0; // 显式覆盖全局 button min-width:44px
+                        padding: 8px 14px;
+                        background: @folix-btn-primary-bg;
+                        border: 0;
+                        border-radius: @folix-radius-md;
+                        color: @folix-btn-primary-text;
+                        font-size: 13px;
+                        font-weight: 600;
+                        line-height: 1.2;
+                        cursor: pointer;
+                        box-shadow: @folix-shadow-gold;
+                        transition: all @folix-transition;
+                        white-space: nowrap;
+
+                        &:hover {
+                            transform: translateY(-2px);
+                            box-shadow: 0 4px 30px @folix-opacity-gold-50;
+                        }
+
+                        .folix-user-icon {
+                            color: @folix-btn-primary-text;
+                            flex-shrink: 0;
+                        }
+
+                        .folix-greeting {
+                            // luma .lib-dropdown mixin 的
+                            // ".customer-welcome .action.switch > span" 规则是
+                            // visually-hidden（clip+1px+absolute，原生按钮只留
+                            // 箭头图标），greeting 文本必须完整覆盖恢复可见
+                            clip: auto;
+                            height: auto;
+                            width: auto;
+                            margin: 0;
+                            overflow: visible;
+                            position: static;
+                            white-space: nowrap;
+                            flex-shrink: 0;
+                        }
+                    }
+                }
+
+                // 下拉菜单：深色卡片（与 langcur 弹窗同风格）
+                .customer-menu {
+                    position: absolute;
+                    top: 100%;
+                    right: 0;
+                    z-index: 100;
+                    display: none;
+                    min-width: 180px;
+                    margin-top: 10px;
+                    padding: 8px 0;
+                    background: @folix-bg-card;
+                    border: 1px solid @folix-border;
+                    border-radius: @folix-radius-md;
+                    box-shadow: @folix-shadow-xl;
+
+                    ul {
+                        margin: 0;
+                        padding: 0;
+                        list-style: none;
+                    }
+
+                    li {
+                        margin: 0;
+                        padding: 0;
+                    }
+
+                    a {
+                        display: block;
+                        padding: 10px 16px;
+                        color: @folix-text-secondary;
+                        font-size: 13px;
+                        text-decoration: none;
+                        transition: all @folix-transition;
+
+                        &:hover {
+                            background: @folix-bg-light;
+                            color: @folix-secondary;
+                        }
+                    }
+
+                    // Sign Out 与导航链接视觉分隔（上边框）
+                    .customer-menu-signout {
+                        border-top: 1px solid @folix-border;
+                        margin-top: 4px;
+                    }
+                }
+
+                // 原生 dropdown widget 打开态
+                &.active .customer-menu,
+                .customer-name[aria-expanded='true'] + .customer-menu {
+                    display: block;
+                }
+            }
+        }
+
+        // 换行符：flex-basis 100% 强制其后元素换行（height 0 不可见，
+        // row-gap 产生的上下间隙合计 20px，即菜单条与主条的间距）
+        .folix-row-break {
+            order: 5;
+            flex: 1 1 100%;
+            height: 0;
+            padding: 0;
+            margin: 0;
+        }
+
+        // 行 2 左：菜单条（桌面，菜单+账户链接）；移动端 = 抽屉 tabs（保持现状）
+        .sections.nav-sections {
+            order: 6;
+            flex: 1 1 auto;
+
+            // 桌面隐藏 tab 标题（Menu/Account 字样）与账户链接（主条 CTA 已覆盖）
+            .section-item-title {
+                display: none;
+            }
+
+            .section-item-content .header.links {
+                display: none;
+            }
+        }
+
+        // 行 2 右（桌面）/行 1 右（移动）：minicart
+        .minicart-wrapper {
+            order: 7;
+            flex-shrink: 0;
+            position: relative;
+            margin-left: auto;
+
+            .product-image-container {
+                display: inline-block;
+            }
+
+            .action.showcart {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 8px;
                 background: @folix-bg-light;
                 border: 2px solid @folix-secondary;
                 border-radius: @folix-radius-md;
@@ -413,12 +555,13 @@
                     background: @folix-secondary;
                     color: @folix-btn-primary-text;
                     box-shadow: @folix-shadow-gold;
+
                     &::before {
                         color: @folix-text-tertiary;
                     }
                 }
 
-                // 数量徽章 - 右上角圆形角标
+                // 数量徽章
                 .counter.qty {
                     position: absolute;
                     top: -6px;
@@ -438,307 +581,175 @@
                     line-height: 1;
                     padding: 0;
                     transition: all @folix-transition;
-                      &.empty {
+
+                    &.empty {
                         display: none;
                     }
                 }
             }
         }
-   
-       
     }
-
-      
-}
-
 }
 
 //
-//  Desktop (≥ 768px)
+//  桌面端（≥ 768px）
 //  _____________________________________________
 
 .media-width(@extremum, @break) when (@extremum = 'min') and (@break = @screen__m) {
-     .page-header {
-         -webkit-backdrop-filter: blur(10px); /* 旧 Safari 需要前缀 */
-         backdrop-filter: blur(10px);
-         .header.content {
-             .folix-nav-container {
-                        // Minicart
-        .minicart-wrapper { 
-             .action.showcart { 
-                 padding: 8px 14px;
-             }
+    .page-header {
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+
+        .header.content {
+            padding: 10px 24px;
+
+            // 桌面：minicart 收紧 padding（行 2 右侧）
+            .folix-nav-container .minicart-wrapper .action.showcart {
+                padding: 8px 14px;
+            }
         }
-
-               .minicart-wrapper .action.showcart:hover:befor {
-                   color: @folix-purple;
-
-               }
-                .logo {
-                    flex: 0 0 auto;
-                }
-       
-       
-           // ==============================================
-       .folix-top-search{
-          flex: 1;
-          .block-search {
-            .form.minisearch {
-              position: relative;
-              display: flex;
-              align-items: center;
-              
-              // 整体容器 - 圆角胶囊设计
-              background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
-              border-radius: 50px;
-              padding: 4px;
-              box-shadow: 
-                @folix-shadow-search,
-                inset 0 1px 0 @folix-opacity-white-5;
-              transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-              
-              // 焦点时整体发光
-              &:focus-within {
-                box-shadow: 
-                  @folix-shadow-search-focus;
-                transform: translateY(-2px);
-              }
-              
-              .field.search {
-                flex: 1;
-                display: flex;
-                
-                > label {
-                  display: none;
-                }
-                
-                .control {
-                  flex: 1;
-                  position: relative;
-                  background: transparent;
-                  border: none;
-                  border-radius: 0;
-                  overflow: visible;
-                  
-                  input {
-                    width: 100%;
-                    height: 40px;
-                    padding: 0 20px;
-                    background: transparent;
-                    border: none;
-                    color: #FFFFFF;
-                    font-size: 14px;
-                    font-weight: 400;
-                    letter-spacing: 0.3px;
-                    
-                    &::placeholder {
-                      color: #64748B;
-                      transition: all 0.3s ease;
-                    }
-                    
-                    &:focus::placeholder {
-                      color: #94A3B8;
-                    }
-                  }
-                }
-              }
-              
-              .actions {
-                display: flex;
-                align-items: center;
-                
-                .action.search {
-                  position: relative;
-                  height: 40px;
-                  min-width: 80px;
-                  padding: 0 16px;
-                  background: linear-gradient(135deg, @folix-opacity-gold-90 0%, @folix-opacity-gold-90 100%);
-                  border: none;
-                  border-radius: 50px;
-                  color: #16213e;
-                  font-weight: 600;
-                  font-size: 0;
-                  cursor: pointer;
-                  overflow: hidden;
-                  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                  
-                  // 搜索图标
-                  &::before {
-                    content: '🔍';
-                    font-size: 18px;
-                    position: relative;
-                    z-index: 1;
-                    filter: drop-shadow(0 2px 4px @folix-opacity-dark-20);
-                  }
-                  
-                  // 光泽扫过效果
-                  &::after {
-                    content: '';
-                    position: absolute;
-                    top: 0;
-                    left: -100%;
-                    width: 100%;
-                    height: 100%;
-                    background: linear-gradient(
-                      90deg,
-                      transparent,
-                      @folix-opacity-white-40,
-                      transparent
-                    );
-                    transition: left 0.6s ease;
-                  }
-                  
-                  span {
-                    display: none;
-                  }
-                  
-                  &:hover:not(:disabled) {
-                    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
-                    box-shadow: 
-                      0 4px 16px @folix-opacity-gold-40,
-                      0 2px 8px @folix-opacity-gold-30;
-                    transform: scale(1.05);
-                    
-                    &::after {
-                      left: 100%;
-                    }
-                  }
-                  
-                  &:active:not(:disabled) {
-                    transform: scale(0.98);
-                    box-shadow: 
-                      0 2px 8px @folix-opacity-gold-30,
-                      0 1px 4px @folix-opacity-gold-20;
-                  }
-                  
-                  &:disabled {
-                    opacity: 0.4;
-                    cursor: not-allowed;
-                  }
-                }
-              }
-            }
-          }
-
-          // Search Autocomplete Dropdown - 桌面端专用
-          .search-autocomplete {
-            position: absolute;
-            top: 100%;
-            left: 4px;
-            right: 4px;
-            margin-top: 8px;
-            background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
-            border: 1px solid @folix-border-gold;
-            border-radius: @folix-radius-lg;
-            box-shadow: 
-              0 8px 32px @folix-opacity-dark-50,
-              0 0 0 1px @folix-opacity-gold-10;
-            z-index: 100;
-            overflow: hidden;
-
-            ul {
-              list-style: none;
-              margin: 0;
-              padding: 8px 0;
-              max-height: 300px;
-              overflow-y: auto;
-
-              // 自定义滚动条
-              &::-webkit-scrollbar {
-                width: 6px;
-              }
-
-              &::-webkit-scrollbar-track {
-                background: @folix-opacity-white-5;
-              }
-
-              &::-webkit-scrollbar-thumb {
-                background: @folix-opacity-gold-30;
-                border-radius: 3px;
-
-                &:hover {
-                  background: @folix-opacity-gold-50;
-                }
-              }
-
-              li {
-                padding: 12px 20px;
-                color: @folix-text-primary;
-                font-size: 14px;
-                cursor: pointer;
-                transition: all @folix-transition;
-                border-left: 3px solid transparent;
-
-                &:hover,
-                &.selected {
-                  background: @folix-opacity-gold-10;
-                  border-left-color: @folix-secondary;
-                  color: @folix-secondary;
-                }
-
-                .qs-option-name {
-                  color: @folix-text-primary;
-                  font-weight: 500;
-                }
-
-                &:hover .qs-option-name,
-                &.selected .qs-option-name {
-                  color: @folix-text-on-gold;
-                }
-
-                .amount {
-                  color: @folix-text-muted;
-                  font-size: 12px;
-                }
-              }
-            }
-          }
-       }
-
-
-              
-         }
-       }
-     }
-    
+    }
 }
 
 //
-//  Mobile (< 768px)
+//  移动端（< 768px）
 //  _____________________________________________
 
 .media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__m) {
-    // Top Bar - 隐藏
-    .page-header .panel.wrapper {
-        display: none;
-    }
-
     .page-header {
-         position: relative;
-
+        position: relative;
     }
 
-    // Main Bar - 简化
-    .page-header .header.content {
-        padding: 0 16px;
-        height: 60px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between; // 移动端两端对齐
-        gap: 12px;
-         
-            // Logo
+    .header.content {
+        padding: 8px 14px;
+
+        .folix-nav-container {
+            row-gap: 8px;
+            column-gap: 10px;
+
+            // 行 1：汉堡(sections title) + logo + 语言 + minicart
             .logo {
-                margin: 0;
-                flex-shrink: 0;
+                order: 1;
 
                 img {
-                    max-height: 40px;
+                    max-height: 38px;
                 }
             }
-    
-        // Mobile Minicart
-      
 
-   }
+            .sections.nav-sections {
+                order: 2;
+                flex: 0 0 auto;
+
+                // 恢复汉堡/ACCOUNT 切换钮显示（移动端抽屉触发）
+                .section-item-title {
+                    display: block;
+                }
+
+                // 抽屉面板内的账户链接保持显示（覆盖桌面隐藏）
+                .section-item-content .header.links {
+                    display: flex;
+                }
+            }
+
+            .folix-langcur {
+                order: 3;
+
+                .folix-langcur-trigger {
+                    padding: 5px 10px;
+                    font-size: 12px;
+                }
+            }
+
+            .minicart-wrapper {
+                order: 4;
+
+                .action.showcart {
+                    padding: 6px;
+                }
+            }
+
+            // 行 2：搜索独占一行
+            .block-search {
+                order: 5;
+                flex: 1 1 100%;
+                min-width: 0;
+            }
+
+            // 登录 CTA 移动端隐藏（抽屉 ACCOUNT tab 承载）
+            .folix-header-auth {
+                display: none;
+            }
+
+            // 换行符移动端不需要（搜索 100% 自行换行）
+            .folix-row-break {
+                display: none;
+            }
+        }
+    }
 }
+//
+//  语言/货币切换弹窗（gamebar 式：深色面板 + 全宽 Confirm）
+//  modalClass=folix-langcur-modal 挂在 .modal-popup 上，渲染于 body 层 modals-wrapper
+//  （必须位于文件顶层——嵌套在 .page-header 内会编译出 header 路径前缀，
+//  命中不了 body 层的 modals-wrapper，弹窗样式全丢）
+//  _____________________________________________
+
+.folix-langcur-modal {
+    // 外壳（modal-inner-wrap 默认白底）与内容区统一深色，否则标题区白底白字；
+    // 宽度固定 400px（gamebar 图1 窄弹窗形态，原生 .modal-popup 拉满视口太宽）
+    .modal-inner-wrap {
+        width: 400px;
+        max-width: 92vw;
+        background: @folix-bg-card;
+        box-shadow: @folix-shadow-lg;
+    }
+
+    .modal-header {
+        padding-bottom: 12px;
+    }
+
+    .modal-content {
+        background: @folix-bg-card;
+        padding: 4px 24px 24px;
+    }
+
+    .modal-title {
+        color: @folix-text-primary;
+    }
+
+    .folix-langcur-field {
+        margin-bottom: 16px;
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: @folix-text-secondary;
+            font-size: 13px;
+        }
+
+        select {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            background: @folix-bg-light;
+            border: 1px solid @folix-border;
+            border-radius: @folix-radius-md;
+            color: @folix-text-primary;
+            font-size: 13px;
+        }
+    }
+
+    .folix-langcur-confirm {
+        width: 100%;
+        margin-top: 8px;
+        background: @folix-btn-primary-bg;
+        border: 0;
+        color: @folix-btn-primary-text;
+        font-weight: 700;
+
+        &:hover {
+            opacity: .9;
+        }
+    }
+}
+

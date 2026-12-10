@@ -28,7 +28,8 @@ var config = {
         '*': {
             // 自定义组件别名，不与原生冲突
             'folixMenu': 'Magento_Theme/js/custom-menu',
-            'navigationInit': 'Magento_Theme/js/navigation-init'
+            'navigationInit': 'Magento_Theme/js/navigation-init',
+            'langcurModal': 'Magento_Theme/js/langcur-modal'
         }
     },
 
