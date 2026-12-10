@@ -1,102 +1,79 @@
-// /**
-//  * Copyright © Folix Game Theme. All rights reserved.
-//  * See COPYING.txt for license details.
-//  */
-
 //
-//  Font Awesome 6.4.0 - Modular Import
-//  按需加载策略：只导入需要的图标模块
+//  Font Awesome 6.4.0 - 按需精简加载（2026-12-10 重构）
+//  _____________________________________________
+//
+//  为什么不再 import FA 官方 modular 文件（fontawesome.less/solid.less/brands.less）：
+//  它们用 Less 3.9 的 each() 生成图标映射（_sizing/_icons/brands 各一处），
+//  而 Magento 内置 less.php 编译器不支持 each()——实测整条规则原样输出成
+//  非法 CSS（图标映射全部失效），且 styles-l 在 _sizing.less:15 编译失败、
+//  deploy 异常中断（产物目录被清空）。之前 tail -1 只看 Execution time 一直
+//  掩盖了这个错误。
+//
+//  主题对 FA 的实际依赖面只有一个图标：fa-discord（Folix/DiscordLogin 注册页
+//  按钮；fa-google 的彩色 logo 是 Mageplaza 的图片非字体图标）。因此撤出
+//  modular 链，改为最小手工声明：两个 @font-face + .fa 基类 + 按需图标映射。
+//  字体文件仍用已部署的 FA 6.4.0（fonts/fontawesome/，含 discord \f392 字形）。
+//  码表出处：fontawesome/_variables.less（@fa-var-discord = "\f392"）。
 //  _____________________________________________
 
 //
-//  配置字体路径（相对于编译后的CSS文件）
+//  字体路径（相对编译后的 CSS：css/ → ../fonts/fontawesome/）
 //  _____________________________________________
 
+@fa-font-path: "../fonts/fontawesome";
 
 //
-//  核心变量配置
+//  Free/solid 字体（.fa 基类的默认家族）
 //  _____________________________________________
 
-
-@fa-font-path: "{@baseUrl}fonts";
-
-
-@fa-css-prefix:       fa;
-@fa-style:            900;
-@fa-style-family:     "Font Awesome 6 Free";
-
-@fa-display:          inline-block;
-@fa-transform:        none;
-@fa-rotate-types:     2x, 3x, 4x, 5x, up, down, left, right;
-@fa-flip-types:       horizontal, vertical, both;
-
-@fa-border-color:     #eee;
-@fa-border-padding:   .2em .25em .15em;
-@fa-border-radius:    .1em;
-@fa-border-style:     solid;
-@fa-border-width:     .08em;
-
-@fa-li-width:         2em;
-@fa-li-margin:        @fa-li-width * 5/4;
+@font-face {
+    font-family: 'Font Awesome 6 Free';
+    font-style: normal;
+    font-weight: 900;
+    font-display: block;
+    src: url('@{fa-font-path}/fa-solid-900.woff2') format('woff2'),
+        url('@{fa-font-path}/fa-solid-900.ttf') format('truetype');
+}
 
 //
-//  导入核心样式（必须）
+//  Brands 字体（Discord 等品牌图标）
 //  _____________________________________________
 
-@import 'fontawesome.less';
-
-//
-//  按需导入图标模块
-//  取消注释以启用对应模块
-//  _____________________________________________
-
-// ✅ Solid 实心图标（最常用，推荐启用）
-@import 'solid.less';
-
-// ⚠️ Regular 线框图标（可选）
-// @import 'regular.less';
-
-// ❌ Brands 品牌图标——不能整文件启用：brands.less 用 each(.fa-brand-icons(), ...)
-//    生成图标映射，Magento 内置 Less 编译器不支持 Less 3.9 的 each()（实测整条
-//    规则原样输出成非法 CSS，图标映射全部失效）。需要品牌图标时在下方
-//    "按需品牌图标注册"区手动声明（content 码表见 fontawesome/_variables.less）。
-// @import 'brands.less';
-
-// ✅ 按需品牌图标注册（替代 brands.less 的 each 映射）
-//    当前仅 Discord 登录按钮使用（Folix/DiscordLogin）；
-//    \f392 码表出处：fontawesome/_variables.less:2158（@fa-var-discord）
-//    Brands 字体声明（@font-face）在下方 fontawesome.less 引入链中：
-//    fontawesome/_variables.less:50 定义 @fa-font-path，本文件显式声明字体加载。
-@fa-font-path-brands: "../fonts/fontawesome";
 @font-face {
     font-family: 'Font Awesome 6 Brands';
     font-style: normal;
     font-weight: 400;
     font-display: block;
-    src: url('@{fa-font-path-brands}/fa-brands-400.woff2') format('woff2'),
-        url('@{fa-font-path-brands}/fa-brands-400.ttf') format('truetype');
-}
-.fa-discord::before {
-    content: "\f392";
+    src: url('@{fa-font-path}/fa-brands-400.woff2') format('woff2'),
+        url('@{fa-font-path}/fa-brands-400.ttf') format('truetype');
 }
 
-// ❌ Light 细线图标（Pro版本，免费版不可用）
-// @import 'light.less';
+//
+//  .fa 基类（模板输出 `fa fa-discord`，保留 FA 核心的最小关键规则）
+//  _____________________________________________
 
-// ❌ Thin 极细图标（Pro版本，免费版不可用）
-// @import 'thin.less';
+.fa {
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    font-style: normal;
+    font-variant: normal;
+    text-rendering: auto;
+    line-height: 1;
+    display: inline-block;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
 
-// ❌ Duotone 双色图标（Pro版本，免费版不可用）
-// @import 'duotone.less';
+//
+//  按需品牌图标映射
+//  （discord：\f392，码表出处 fontawesome/_variables.less:2158）
+//  _____________________________________________
 
-// ❌ Sharp Solid 锐利实心（Pro版本，免费版不可用）
-// @import 'sharp-solid.less';
+.fa-discord {
+    font-family: 'Font Awesome 6 Brands';
+    font-weight: 400;
 
-// ❌ Sharp Regular 锐利线框（Pro版本，免费版不可用）
-// @import 'sharp-regular.less';
-
-// ❌ Sharp Light 锐利细线（Pro版本，免费版不可用）
-// @import 'sharp-light.less';
-
-// ❌ Sharp Thin 锐利极细（Pro版本，免费版不可用）
-// @import 'sharp-thin.less';
+    &::before {
+        content: "\f392";
+    }
+}

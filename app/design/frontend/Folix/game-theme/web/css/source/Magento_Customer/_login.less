@@ -142,7 +142,21 @@
     .block.social-login-authentication-channel {
         margin-bottom: @indent__xl;
         text-align: center;
-        
+
+        //  一行一个：Mageplaza 默认 .social-btn-actions-toolbar 为 inline-block，
+        //  Google/Discord 两按钮挤同一行、文字截断。覆盖为块级占满整行，
+        //  每个登录方式独占一行；margin 归零重设，行间距定死 20px
+        //  （覆盖 Magento .actions-toolbar 与容器的默认 margin 叠加）。
+        .actions-toolbar.social-btn {
+            display: block;
+            margin: 0 0 20px;
+            width: 100%;
+
+            .btn-social {
+                width: 100%;
+            }
+        }
+
         .social-btn-actions-toolbar {
             .btn-google {
 
