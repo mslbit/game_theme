@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Folix BraintreeFix — override adminhtml_system_config_edit layout
+ *
+ * Remove PayPal_Braintree::js/system.js (has .each() bug on plain arrays)
+ * and add Folix_BraintreeFix::js/system.js (fixed with .forEach()).
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <remove src="PayPal_Braintree::js/system.js"/>
+        <script src="Folix_BraintreeFix::js/system.js"/>
+    </head>
+</page>
