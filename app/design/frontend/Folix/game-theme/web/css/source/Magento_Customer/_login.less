@@ -168,9 +168,10 @@
 
             //  Discord 按钮：Mageplaza 只预设了 google/facebook 等样式，discord 是
             //  Folix/DiscordLogin 自定义 provider，无 .btn-discord 规则 → 按钮裸奔。
-            //  且 FA6 需要 brands 家族类（fa-brands fa-discord），模板输出的旧式
-            //  `fa fa-discord` 不在 v4-shims 映射里（discord 是 FA5.13+ 新增图标）
-            //  → 图标无字形、文字顶进图标区被截断。这里显式指定 Brands 字族并补齐样式。
+            //  另外模板输出的旧式 `fa fa-discord` 缺 FA6 的 brands 家族类（.fa 基类
+            //  默认 Free/solid，f392 在 solid 字体里无字形）→ 这里覆盖到 Brands 字族。
+            //  content 图标映射由 fontawesome/brands.less 的 each 统一生成，
+            //  Brands @font-face 由 _font-awesome-config.less 启用 brands.less 提供。
             .btn-discord {
                 background: @color-white;
                 border: 2px solid @folix-border;
@@ -191,10 +192,6 @@
                     font-weight: 400;
                     font-size: 20px;
                     color: #5865F2;
-
-                    &::before {
-                        content: '\f392';
-                    }
                 }
             }
         }
