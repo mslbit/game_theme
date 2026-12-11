@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="52" viewBox="0 0 200 52" role="img" aria-label="protected by reCAPTCHA">
+  <rect x="0.5" y="0.5" width="199" height="51" rx="9" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <g fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 18 a11 11 0 1 0 3 8" stroke="#1C78D0"/>
+    <path d="M30 13 l1 6 l-6 1" stroke="#1C78D0"/>
+    <path d="M18 34 a11 11 0 1 0 -3 -8" stroke="#F0A500"/>
+    <path d="M18 39 l-1 -6 l6 -1" stroke="#F0A500"/>
+  </g>
+  <text x="48" y="24" font-family="Arial,Helvetica,sans-serif" font-size="10" fill="#5F6368">protected by</text>
+  <text x="48" y="40" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" fill="#1C78D0">reCAPTCHA</text>
+</svg>

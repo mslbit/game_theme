@@ -162,42 +162,22 @@
 <move element="folix.top.search" destination="folix.header.nav" before="folix.header.auth" />
 <move element="folix.header.langcur" destination="folix.header.nav" before="folix.header.auth" />
 
-<referenceBlock name="footer_links">
-           <referenceBlock name="search-term-popular-link" remove="true" />
-           <referenceBlock name="sales-guest-form-link" remove="true" />
-           <referenceBlock name="catalog-search-advanced-link" remove="true" />
-           
-        </referenceBlock>
-
-        <referenceContainer name="footer-container">
-            <block class="Magento\Framework\View\Element\Template" name="folix.footer.top" template="Magento_Theme::html/footer-top.phtml" before="-" />
-        </referenceContainer>
-
+        <!-- Footer：用固定 HTML 结构模板（footer.phtml）替换默认链接列表 -->
+        <!-- 移除旧的 3 个 CMS block 装配、newsletter、默认 footer_links，改由 footer 容器内单一模板输出 -->
         <referenceContainer name="footer">
-        <block class="Magento\Framework\View\Element\Template" name="folix.footer.left" template="Magento_Theme::html/footer-left.phtml" before="-">
-                <block name="left-links-footer" class="Magento\Cms\Block\BlockByIdentifier" after="-" >
+            <block class="Magento\Theme\Block\Html\Footer" name="folix.footer.structure" template="Magento_Theme::html/footer.phtml" before="store_switcher">
+                <!-- 第 1 层内容：后台可编辑的 CMS 静态块，作为子块挂在布局里，模板用 getChildHtml() 渲染 -->
+                <block class="Magento\Cms\Block\Block" name="footer.main.content">
                     <arguments>
-                        <argument name="identifier" xsi:type="string">footer-left-content</argument>
+                        <argument name="block_id" xsi:type="string">footer-main-content</argument>
                     </arguments>
-            </block>
-        </block>
-        <block class="Magento\Framework\View\Element\Template" name="folix.footer.middle" template="Magento_Theme::html/footer-middle.phtml" after="-">
-                <block name="middle-links-footer" class="Magento\Cms\Block\BlockByIdentifier" >
-                <arguments>
-                    <argument name="identifier" xsi:type="string">footer-middle-content</argument>
-                </arguments>
-              </block>
-        </block>
-              <block class="Magento\Framework\View\Element\Template" name="folix.footer.right" template="Magento_Theme::html/footer-right.phtml" after="-">
-                  <block name="right-links-footer" class="Magento\Cms\Block\BlockByIdentifier" >
-                    <arguments>
-                        <argument name="identifier" xsi:type="string">footer-right-content</argument>
-                    </arguments>
-                 </block>
+                </block>
             </block>
         </referenceContainer>
-        <move element="footer_links" destination="folix.footer.left" before="left-links-footer" />
-        <move element="form.subscribe" destination="folix.footer.right" after="-" />
+        <referenceBlock name="footer_links" remove="true" />
+        <referenceBlock name="copyright" remove="true" />
+        <referenceBlock name="form.subscribe" remove="true" />
+
           <!-- Body Class -->
         <attribute name="body" value="folix-theme" />
         

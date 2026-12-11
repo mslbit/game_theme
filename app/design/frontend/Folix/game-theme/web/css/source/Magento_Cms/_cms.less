@@ -1,13 +1,28 @@
 & when (@media-common = true) {
 
+  // CMS 单栏页面（FAQ / 隐私政策等 PageBuilder 内容）深色主题覆盖：
+  // 之前 page-main 是白底，而全局文字为白色导致不可见。
+  // 现改为与联系页一致的结构：page-main 保持透明（透出 body 深色渐变），
+  // 深色卡片放到内层 contained row 上，背景色与联系页 form.contact 同为 @folix-bg-panel #1E293B
   .cms-page-view {
       &.page-layout-1column {
         .page-main {
-             background-color: @color-white;
-             padding: 1rem;
-             border-radius: @folix-radius-lg;
-             box-shadow: @folix-shadow-xl;
-             margin-bottom: 1rem;
+             background-color: transparent;
+             padding: 1rem 0;
+
+             [data-content-type='row'][data-appearance='contained'] {
+                 background-color: @folix-bg-panel;
+                 border: 1px solid @folix-border;
+                 padding: 2rem;
+                 border-radius: @folix-radius-lg;
+                 box-shadow: @folix-shadow-xl;
+                 margin-bottom: 1rem;
+
+                 // 问题标题（FAQ 等正文里用 <strong> 充当小标题）用品牌金色，与白色答案拉开主次
+                 [data-content-type='text'] strong {
+                     color: @folix-secondary;
+                 }
+             }
         }
       }
   }

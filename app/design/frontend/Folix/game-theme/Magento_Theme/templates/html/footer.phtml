@@ -3,14 +3,34 @@
  * Copyright © Magento, Inc. All rights reserved.
  * See COPYING.txt for license details.
  */
+/** @var \Magento\Theme\Block\Html\Footer $block */
+// 页脚分三层（挂载在布局 footer 容器 <div class="footer content"> 内，只输出内层结构）：
+//   第 1 层：主要内容区 —— 多列导航，内容来自后台可编辑的 CMS 静态块 footer-main-content
+//   第 2 层：版权 / 公司信息 —— 取后台 Stores>Config>Design>Footer>Copyright，可后台配置
+//   第 3 层：信任 / 安全徽标条
 ?>
-<div class="footer-container">
-    <div class="footer">
-        <?= $block->getChildHtml() ?>
-        <p class="bugs"><?= $block->escapeHtml(__('Help Us Keep Magento Healthy')) ?> - <a
-            href="https://github.com/magento/magento2/issues"
-            target="_blank"><strong><?= $block->escapeHtml(__('Report All Bugs')) ?></strong></a>
-        </p>
-        <address><?= $block->escapeHtml($block->getCopyright()) ?></address>
-    </div>
+<!-- 第 1 层：主要内容（布局子块 footer.main.content = CMS 静态块 footer-main-content） -->
+<div class="footer-main">
+    <?= $block->getChildHtml('footer.main.content') ?>
+</div>
+
+<!-- 第 2 层：版权 / 公司信息（后台可配置） -->
+<address class="footer-copyright"><?= $block->escapeHtml($block->getCopyright()) ?></address>
+
+<!-- 第 3 层：信任 / 安全徽标条（静态） -->
+<div class="footer-badges" aria-label="<?= $block->escapeHtmlAttr(__('Security Certifications')) ?>">
+    <?php
+    $badges = [
+        'badge-pci.svg'         => __('PCI DSS Compliance'),
+        'badge-psd2.svg'        => __('PSD2 Compliant'),
+        'badge-google-safe.svg' => __('Google Safe Browsing'),
+        'badge-akamai.svg'      => __('Protected by Akamai'),
+        'badge-ssl.svg'         => __('SSL Secure Connection'),
+        'badge-recaptcha.png'   => __('protected by reCAPTCHA'),
+    ];
+    foreach ($badges as $file => $label): ?>
+        <img src="<?= $block->escapeHtmlAttr($block->getViewFileUrl('images/footer/' . $file)) ?>"
+             alt="<?= $block->escapeHtmlAttr($label) ?>" loading="lazy"
+             onerror="this.style.display='none'">
+    <?php endforeach; ?>
 </div>

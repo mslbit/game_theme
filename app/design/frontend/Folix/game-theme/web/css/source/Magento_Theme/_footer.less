@@ -1,238 +1,207 @@
 // /**
 //  * Folix Game Theme - Footer Styles
-//  * 
+//  *
 //  * 模块：Magento_Theme
-//  * 位置：Magento_Theme/web/css/source/extend/_footer.less
-//  * 
-//  * 深蓝渐变背景，与 Top Bar 一致
+//  * 页脚三层结构：第1层 多列导航（后台静态块 footer-main-content）+ 第2层 版权/公司信息 + 第3层 信任安全徽标
+//  * 配色沿用本主题（金色标题 @folix-secondary，非 gamebar 的青绿）
+//  *
+//  * 注意：本主题 styles-m 只收录 @media-common 与 max-width 规则，
+//  * 桌面值写在公共块，移动端用 .media-width('max', @screen__m) 覆盖。
 //  */
 
-//
-//  Common (All devices)
-//  _____________________________________________
-
 & when (@media-common = true) {
-    
-    //
-    //  Page Footer - 页面底部
-    //  _____________________________________________
-    
+
     .page-footer {
         margin-top: 0;
         color: @folix-text-primary;
+        background: @folix-gradient-footer;
     }
-    
+
     .copyright {
         background: @folix-gradient-purple;
     }
-    
-    //
-    //  Footer Content - 底部内容
-    //  _____________________________________________
-    
+
+    // 主容器：块级纵向堆叠三层（桌面宽度对齐站点容器 1440，由 styles-l 组规则控制）
     .footer.content {
-        max-width: 1200px;
+        max-width: 1440px;
         margin: 0 auto;
-        padding: 40px 20px;
+        padding: 40px 20px 24px;
         border-top: none;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 40px;
-        align-items: flex-start;
+        display: block;
     }
-    
-    //
-    //  Newsletter - 订阅表单
-    //  _____________________________________________
-    
-    .page-footer .block.newsletter {
-        flex: 1;
-        min-width: 300px;
-        max-width: 400px;
-        
-        .title {
-            display: none;
-        }
-        
-        .content {
-            form {
-                display: flex;
-                gap: 12px;
-            }
-            
-            .field.newsletter {
-                flex: 1;
-                margin: 0;
-                
-                .control {
-                    width: 100%;
-                    
-                    label {
-                        display: flex;
-                        width: 100%;
-                    }
-                    
-                    .label {
-                        display: none;
-                    }
-                }
-            }
-            
-            input#newsletter {
-                width: 100%;
-                // 锁定与 .action.subscribe 同高（40px），否则行内上下缘差 2px 不对称
-                height: 40px;
-                padding: 12px 0px 12px 30px;
-                background: @folix-opacity-white-10;
-                border: 1px solid @folix-opacity-white-30;
-                border-radius: @folix-radius;
-                color: @folix-text-primary;
-                font-size: 14px;
-                margin-right: 0;
 
-                &:focus {
-                    outline: none;
-                    border-color: @folix-secondary;
-                    background: @folix-opacity-white-15;
-                }
-
-                &::placeholder {
-                    color: @folix-text-lighter;
-                }
-            }
-            
-            .actions {
-                flex-shrink: 0;
-                //  覆盖 Magento_Newsletter 自带的 .block.newsletter .actions{display:table-cell; width:1%}：
-                //  表单已改成 flex，1% 只能分出 ~3px，Subscribe 按钮会顶出视口造成横向滚动条。
-                display: block;
-                width: auto;
-            }
-            
-            .action.subscribe {
-                padding: 12px 24px;
-                background: @folix-secondary;
-                border: none;
-                border-radius: @folix-radius;
-                color: @folix-text-on-gold;
-                font-size: 14px;
-                font-weight: 600;
-                cursor: pointer;
-                transition: all 0.3s ease;
-
-                &:hover {
-                    background: @folix-secondary-dark;
-                    transform: translateY(-1px);
-                }
-            }
-        }
+    // 第 1 层：主要内容区（CMS 静态块 footer-main-content 输出的多列导航）
+    // 多列导航（桌面网格，移动端手风琴）
+    .footer.content .footer-cols {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 32px 24px;
+        align-items: start;
     }
-    
-    //
-    //  Footer Links - 底部链接
-    //  _____________________________________________
-    
-    .footer.links {
+
+    .footer.content .fcol {
+        // <details> 去掉浏览器默认边框/内边距
+        border: none;
+        padding: 0;
+        margin: 0;
+        min-width: 0;
+    }
+
+    .footer.content .fcol-title {
+        // <summary> 作为列标题
+        color: @folix-secondary;
+        font-size: 15px;
+        font-weight: @font-weight__bold;
+        letter-spacing: .3px;
+        margin-bottom: 16px;
+        list-style: none;          // 隐藏默认三角
+        cursor: default;
+        display: block;
+
+        &::-webkit-details-marker { display: none; }
+    }
+
+    .footer.content .fcol-list {
         list-style: none;
         padding: 0;
         margin: 0;
-        
+
         li {
             margin-bottom: 12px;
-            
-            &:last-child {
-                margin-bottom: 0;
-            }
+            &:last-child { margin-bottom: 0; }
         }
-        
+
         a {
             color: @folix-text-secondary;
             font-size: 14px;
             text-decoration: none;
-            transition: color 0.3s ease;
+            transition: color 0.2s ease;
+
+            &:hover { color: @folix-secondary; }
+        }
+    }
+
+    // 社交图标
+    .footer.content .footer-social {
+        display: flex;
+        gap: 12px;
+
+        .fsocial {
+            width: 38px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: @folix-opacity-white-10;
+            border: 1px solid @folix-border;
+            color: @folix-text-primary;
+            transition: all 0.2s ease;
 
             &:hover {
-                color: @folix-secondary;
+                background: @folix-secondary;
+                color: @folix-text-on-gold;
+                transform: translateY(-2px);
             }
+
+            svg { display: block; }
+        }
+    }
+
+    // 第 2 层：版权 / 公司信息（取后台 Design>Footer>Copyright，可后台配置）
+    .footer.content .footer-copyright {
+        text-align: center;
+        font-style: normal;
+        margin: 32px 0 24px;
+        color: @folix-text-secondary;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    // View Reviews 列（footer.main.content 第 6 列）里的 Trustpilot TrustScore
+    .footer.content .fcol-reviews .trustpilot-widget {
+        display: block;
+        width: 100%;
+        min-height: 64px;
+    }
+
+    // 第 3 层：信任 / 安全徽标条（静态，横向排列）
+    .footer.content .footer-badges {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 16px 20px;
+        padding-top: 24px;
+        border-top: 1px solid @folix-border;
+
+        img {
+            max-width: 100%;
+            height: 44px;
+            width: auto;
+            display: inline-block;
         }
     }
 }
 
 //
-//  Desktop (≥ 768px)
+//  Tablet (768px ~ 1024px)：5 列收成 3 列换行
+//  用 max-width 保证进 styles-m
 //  _____________________________________________
 
-.media-width(@extremum, @break) when (@extremum = 'min') and (@break = @screen__m) {
-    .page-footer {
-        background: @folix-gradient-footer;
-    }
-    
-    .footer.content {
-        flex-wrap: nowrap;
-        justify-content: space-between;
-        align-items: center;
-       
-    }
-    
-    .footer.content .links a {
-        color: @folix-text-secondary;
-
-        &:active {
-            color: @folix-text-lighter;
-        }
-
-        &:hover {
-            color: @folix-secondary;
-        }
-    }
-    
-    .page-footer .block.newsletter {
-        max-width: 350px;
-        
-        .field .control:before {
-            line-height: 2.5;
-        }
+.media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__l) {
+    .footer.content .footer-cols {
+        grid-template-columns: repeat(3, 1fr);
     }
 }
 
 //
-//  Mobile (< 768px)
+//  Mobile (< 768px)：单列手风琴
 //  _____________________________________________
 
 .media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__m) {
     .footer.content {
-        flex-direction: column;
-        padding: 30px 20px;
-        .footer-left-content {
-             width: 100%;
-        }
-        .footer-right-content {
-             width: 100%;
+        padding: 28px 16px 20px;
+    }
+
+    .footer.content .footer-cols {
+        display: block;
+    }
+
+    .footer.content .fcol {
+        border-bottom: 1px solid @folix-border;
+
+        &:last-child { border-bottom: none; }
+    }
+
+    .footer.content .fcol-title {
+        // 恢复手风琴可点 + 箭头
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 0;
+        margin-bottom: 0;
+
+        &:after {
+            content: '+';
+            font-size: 20px;
+            line-height: 1;
+            color: @folix-text-secondary;
+            transition: transform 0.2s ease;
         }
     }
-    
-    .page-footer .block.newsletter {
-        width: 100%;
-        max-width: 100%;
-        margin-bottom: 20px;
-        
-        .content form {
-            flex-direction: column;
-            
-            .actions {
-                width: 100%;
-                
-                .action.subscribe {
-                    width: 100%;
-                }
-            }
-        }
+
+    .footer.content .fcol[open] > .fcol-title:after {
+        content: '\2212';   // 展开时显示减号
     }
-    
-    .footer.content .links {
-        width: 100%;
-        flex-direction: column;
-        gap: 5px;
-        text-align: center;
+
+    .footer.content .fcol .fcol-list,
+    .footer.content .fcol .footer-social {
+        padding: 4px 0 16px;
+    }
+
+    .footer.content .fcol-list {
+        text-align: left;
     }
 }
