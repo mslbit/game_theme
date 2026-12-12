@@ -47,6 +47,17 @@
         min-width: 0;
     }
 
+    // 桌面/平板：忽略 <details> 的开合状态，列内容始终展开（移动端媒体查询里再收回）
+    // 注意：新版 Chromium/Safari 的 details 隐藏改用 ::details-content { content-visibility: hidden }，
+    // 仅覆盖子元素 display 无效，必须两条都写（旧引擎只认 display，新引擎只认 content-visibility，互不冲突）
+    .footer.content .fcol > :not(summary) {
+        display: block;
+    }
+
+    .footer.content .fcol::details-content {
+        content-visibility: visible;
+    }
+
     .footer.content .fcol-title {
         // <summary> 作为列标题
         color: @folix-secondary;
@@ -125,20 +136,23 @@
         min-height: 64px;
     }
 
-    // 第 3 层：信任 / 安全徽标条（静态，横向排列）
+    // 第 3 层：信任 / 安全徽标条（静态，所有端单行不换行，图片自动等比缩放）
     .footer.content .footer-badges {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         justify-content: center;
         align-items: center;
-        gap: 16px 20px;
+        gap: 16px;
         padding-top: 24px;
         border-top: 1px solid @folix-border;
 
         img {
+            flex: 0 1 auto;       // 允许收缩，保证一行放得下
+            min-width: 0;
             max-width: 100%;
             height: 44px;
             width: auto;
+            object-fit: contain;  // 收缩后保持等比不拉伸
             display: inline-block;
         }
     }
@@ -196,6 +210,32 @@
         content: '\2212';   // 展开时显示减号
     }
 
+    // 移动端整体收紧垂直间距，缩短页脚高度
+    .footer.content .footer-copyright {
+        margin: 20px 0 16px;
+    }
+
+    .footer.content .fcol-list li {
+        margin-bottom: 10px;
+    }
+
+    // 移动端手风琴：默认全部收起，仅 [open] 的列展开（双机制覆盖新旧引擎）
+    .footer.content .fcol > :not(summary) {
+        display: none;
+    }
+
+    .footer.content .fcol[open] > :not(summary) {
+        display: block;
+    }
+
+    .footer.content .fcol::details-content {
+        content-visibility: hidden;
+    }
+
+    .footer.content .fcol[open]::details-content {
+        content-visibility: visible;
+    }
+
     .footer.content .fcol .fcol-list,
     .footer.content .fcol .footer-social {
         padding: 4px 0 16px;
@@ -203,5 +243,15 @@
 
     .footer.content .fcol-list {
         text-align: left;
+    }
+
+    // 徽标条移动端仍单行：缩小间距与高度，图片继续等比收缩
+    .footer.content .footer-badges {
+        gap: 8px;
+        padding-top: 16px;
+
+        img {
+            height: 32px;
+        }
     }
 }
