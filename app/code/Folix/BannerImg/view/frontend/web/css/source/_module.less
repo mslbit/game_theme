@@ -1,12 +1,22 @@
 // /**
 //  * Folix BannerImg - Module Styles
 //  *
-//  * <img> 由本模块 Plugin/Filter/BannerImgPlugin 在服务端渲染插入，
+//  * <picture> 由本模块 Plugin/Filter/BannerImgPlugin 在服务端渲染插入，
 //  * 样式随模块自包含：铺满布局、加载期骨架（骨架是 <img> 自身的
 //  * background——图片加载完成绘制位图时自然覆盖骨架背景，失败时
-//  * 骨架持续显示。单一元素无层级博弈，无 JS、无 class 切换）、
-//  * 双图响应式显隐、slick 初始化前的首 slide 立即可见。
+//  * 骨架持续显示。单一元素无层级博弈，无 class 切换）、
+//  * slick 初始化前的首 slide 立即可见。
 //  * 经 styles-m/styles-l 的 @magento_import 'source/_module.less' 自动编译。
+//  *
+//  * 响应式不再用 CSS 显隐：双 <img> + display:none 的组合依赖浏览器对
+//  * "隐藏的 lazy 图要不要下载"的启发式，不可靠。改为 <picture> +
+//  * <source media="(max-width: 767px)">，媒体查询不匹配的浏览器按规范
+//  * 根本不会去请求该资源，桌面端不再下移动图、移动端不再下桌面图。
+//  * 因此本文件不再需要 max-width 断点块（原 .media-width 段落已移除）。
+//  *
+//  * 首页 tile 区的延迟加载同样由本模块负责（见 Plugin/Filter 的
+//  * deferSectionImages）：它不是 PageBuilder 背景图，而是 CMS 里手写的裸
+//  * <img>，本模块只接管它的加载时机，尺寸与占位仍由主题控制。
 //  */
 
 & when (@media-common = true) {
@@ -31,9 +41,15 @@
     [data-background-images] {
         position: relative;
 
+        // picture 不参与布局，img 的绝对定位仍以 [data-background-images] 为包含块
+        > picture.folix-banner-picture {
+            display: contents;
+        }
+
         // 服务端渲染出的 banner 图：绝对定位铺满容器，
         // 骨架扫光作为自身背景（位图绘制后自然覆盖，无需淡出）
-        > img.folix-banner-img {
+        // 注意用后代选择器：img 的父级现在是 <picture>，'>' 会选不中
+        img.folix-banner-img {
             position: absolute;
             top: 0;
             right: 0;
@@ -48,11 +64,6 @@
                 rgba(100, 116, 139, .25) 60%);
             background-size: 200% 100%;
             animation: folix-shimmer 1.4s linear infinite;
-
-            // 双图响应式：移动图默认隐藏，768px 以下反转（对齐 PageBuilder 断点）
-            &.folix-banner-mobile {
-                display: none;
-            }
         }
 
         // overlay（slide 文字内容）保持最上层，relative 不脱离文档流
@@ -60,22 +71,25 @@
             position: relative;
             z-index: 1;
         }
+
+        // 兜底层：插件已从 DOM 摘掉 background-image-XXXX 类并清掉对应规则，
+        // 这里只防两件事——FPC 里的旧 HTML 在 cache:flush 前仍在服务，
+        // 以及将来 PageBuilder 改进行为。:has 不被支持时整条规则被丢弃，无害。
+        &:has(> picture.folix-banner-picture) {
+            background-image: none !important;
+        }
     }
-}
 
-//
-//  Mobile (style-m.css)
-//  _____________________________________________
-
-.media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__m) {
-    [data-background-images] > img.folix-banner-img {
-        &.folix-banner-desktop {
-            display: none;
-        }
-
-        &.folix-banner-mobile {
-            display: block;
-        }
+    // 首页分类 tile：服务端已把 src 挑到 data-src，提升前靠扫光占位。
+    // 尺寸不依赖图片：homepage/_feature-cards.less 已给 img 定了
+    // width:100% + aspect-ratio:1/1，所以这里只换背景，不会引发布局跳动。
+    .homepage-features-section img.folix-defer[data-src] {
+        background: linear-gradient(110deg,
+            rgba(100, 116, 139, .15) 30%,
+            rgba(203, 213, 225, .40) 45%,
+            rgba(100, 116, 139, .15) 60%);
+        background-size: 200% 100%;
+        animation: folix-shimmer 1.4s linear infinite;
     }
 }
 

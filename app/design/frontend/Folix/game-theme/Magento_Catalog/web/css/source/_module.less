@@ -73,7 +73,7 @@
             align-items: flex-start;
         }
 
-        // 产品图片
+        // 产品图片（Fotorama 多图，缩略图固定在底部）
         .product.media {
             flex: 0 0 300px;
             overflow: hidden;
@@ -82,11 +82,47 @@
                 border-radius: @folix-radius-md;
                 overflow: hidden;
 
+                // JS 初始化前的静态图与 Fotorama 主图共用同一套裁切规则
                 img {
                     border-radius: @folix-radius-md;
                     object-fit: cover;
                     width: 100%;
                 }
+            }
+
+            // 点击进全屏，光标提示可点
+            .fotorama__stage__frame {
+                cursor: zoom-in;
+            }
+
+            // 原生皮肤给翻页箭头热区刷了 30% 白底（80px 全高），深色主题下看起来像两道竖斑
+            .fotorama__arr,
+            .fotorama__thumb__arr {
+                background-color: transparent;
+
+                &:hover,
+                &:active {
+                    background-color: transparent;
+                }
+            }
+
+            .fotorama__nav--thumbs {
+                padding-top: @indent__xs;
+            }
+
+            .fotorama__thumb {
+                background-color: @folix-bg-panel;
+                border-radius: @folix-radius-sm;
+            }
+
+            .fotorama__thumb-border {
+                border-color: @folix-secondary;
+                border-radius: @folix-radius-sm;
+            }
+
+            // 未选中的缩略图压暗，当前图一眼可辨
+            .fotorama__nav__frame:not(.fotorama__active) .fotorama__thumb {
+                opacity: .65;
             }
         }
 
@@ -804,6 +840,15 @@
 
         .product-main-contiainer {
             flex-direction:column;
+        }
+
+        // 列布局下 flex: 0 0 300px 的 basis 会变成高度，把 3:4 竖图裁掉一半
+        // max-width 收到 medium 档位宽度，避免平板上把 450px 的图拉糊
+        .product.media {
+            flex: 0 0 auto;
+            width: 100%;
+            max-width: 450px;
+            margin-inline: auto;
         }
 
         // 平板及以下：pill 药丸列表强制2列

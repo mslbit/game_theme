@@ -27,30 +27,34 @@
                 <height>150</height>
             </image>
             
-            <!-- Product page images - 按比例放大 -->
+            <!-- Product page images - 产品图统一 3:4（站点图片规格方案_v2），档位比例必须与源图一致，
+                 否则 Fotorama 的 fit:cover 会裁切步骤图上的文字。 -->
             <image id="product_page_image_medium" type="image">
                 <width>450</width>
-                <height>675</height>
+                <height>600</height>
             </image>
+            <!-- large 供全屏查看使用，仅在进入全屏时加载 -->
             <image id="product_page_image_large" type="image">
-                <width>600</width>
-                <height>900</height>
+                <width>900</width>
+                <height>1200</height>
             </image>
+            <!-- small 同时决定缩略图的显示尺寸（GalleryOptions::thumbwidth/thumbheight），
+                 300px 图列内 4 张：68*4 + 6*3 = 290 -->
             <image id="product_page_image_small" type="thumbnail">
-                <width>60</width>
-                <height>90</height>
+                <width>68</width>
+                <height>91</height>
             </image>
             <image id="product_page_main_image" type="image">
                 <width>450</width>
-                <height>675</height>
+                <height>600</height>
             </image>
             <image id="product_page_main_image_default" type="image">
                 <width>450</width>
-                <height>675</height>
+                <height>600</height>
             </image>
             <image id="product_page_more_views" type="thumbnail">
-                <width>60</width>
-                <height>90</height>
+                <width>68</width>
+                <height>91</height>
             </image>
             
             <!-- 其他常用图片 - 保持原生配置 -->
@@ -80,10 +84,13 @@
             <var name="keyboard">true</var>
             <var name="arrows">true</var>
             <var name="caption">false</var>
-            <var name="allowfullscreen">false</var>
+            <!-- 步骤图字小，点击/图标进入全屏比 hover 放大镜实用 -->
+            <var name="allowfullscreen">true</var>
             <var name="navdir">horizontal</var>
             <var name="navarrows">true</var>
             <var name="navtype">slides</var>
+            <!-- 缩略图间距（Fotorama thumbmargin） -->
+            <var name="thumbmargin">6</var>
             <var name="transition">
                 <var name="effect">slide</var>
                 <var name="duration">500</var>
@@ -121,7 +128,8 @@
                 </var>
                 <var name="options">
                     <var name="options">
-                        <var name="nav">dots</var>
+                        <!-- 竖图用 dots 看不出有几张，移动端同样用底部缩略图 -->
+                        <var name="nav">thumbs</var>
                         <var name="arrows">true</var>
                     </var>
                 </var>

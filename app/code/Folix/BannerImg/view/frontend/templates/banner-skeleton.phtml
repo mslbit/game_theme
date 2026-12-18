@@ -1,11 +1,21 @@
 <?php
 /**
- * Folix BannerImg - Banner Skeleton Critical CSS
+ * Folix BannerImg - Banner Critical CSS + 延迟加载器
  *
  * 内联输出 banner 铺满与骨架核心样式：HTML 一到达即渲染，
  * 不等待 styles CSS（跨境下载慢）加载完成。
  * 规则与 view/frontend/web/css/source/_module.less 保持一致。
  * 骨架是 <img> 自身的 background：图片绘制后自然覆盖，无 JS、无 class 切换。
+ *
+ * 同时驱动两路延迟加载（占位属性由 Plugin/Filter/BannerImgPlugin 写入）：
+ * 非首帧 banner（picture.folix-banner-picture 内的 data-src/data-srcset）与
+ * 首页分类 tile（img.folix-defer），均在首帧落地或用户开始滚动后放行。
+ *
+ * 加载器为何内联且不用 requirejs：
+ * 本站 requirejs 链本身是 LCP 的竞争者，且 head.additional 与 require.js 的
+ * 先后顺序不可靠；这段逻辑只需原生 DOM API，注册监听即返回，不阻塞解析。
+ * 也刻意不监听 slick 的 beforeChange——那是 jQuery 自定义事件，原生
+ * addEventListener 收不到，绑了等于没绑。
  */
 ?>
 <style>
@@ -13,9 +23,133 @@ div[data-content-type='slider']:not(.slick-initialized){visibility:visible}
 div[data-content-type='slider']:not(.slick-initialized)>[data-content-type='slide']{display:none}
 div[data-content-type='slider']:not(.slick-initialized)>[data-content-type='slide']:first-child{display:block}
 [data-background-images]{position:relative}
-[data-background-images]>img.folix-banner-img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;background:linear-gradient(110deg,rgba(100,116,139,.25) 30%,rgba(203,213,225,.55) 45%,rgba(100,116,139,.25) 60%);background-size:200% 100%;animation:folix-shimmer 1.4s linear infinite}
-[data-background-images]>img.folix-banner-img.folix-banner-mobile{display:none}
+picture.folix-banner-picture{display:contents}
+[data-background-images] img.folix-banner-img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;background:linear-gradient(110deg,rgba(100,116,139,.25) 30%,rgba(203,213,225,.55) 45%,rgba(100,116,139,.25) 60%);background-size:200% 100%;animation:folix-shimmer 1.4s linear infinite}
 [data-background-images] .pagebuilder-overlay{position:relative;z-index:1}
+[data-background-images]:has(>picture.folix-banner-picture){background-image:none !important}
+.homepage-features-section img.folix-defer[data-src]{background:linear-gradient(110deg,rgba(100,116,139,.15) 30%,rgba(203,213,225,.40) 45%,rgba(100,116,139,.15) 60%);background-size:200% 100%;animation:folix-shimmer 1.4s linear infinite}
 @keyframes folix-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
-@media only screen and (max-width:768px){[data-background-images]>img.folix-banner-img.folix-banner-desktop{display:none}[data-background-images]>img.folix-banner-img.folix-banner-mobile{display:block}}
 </style>
+<script>
+(function () {
+    'use strict';
+    // 错峰间隔：首页轮播 autoplay-speed=4000ms，1500ms 一帧保证目标帧在切过去前落地
+    var STAGGER = 1500;
+    // 硬上限：首帧图 load/error 都不触发（缓存命中、扩展干预）时兜底放行
+    var CAP = 8000;
+
+    function pending() {
+        return Array.prototype.filter.call(
+            document.querySelectorAll('picture.folix-banner-picture'),
+            function (p) { return p.querySelector('img[data-src],source[data-srcset]'); }
+        );
+    }
+
+    function promote(p) {
+        // 必须遍历：两端图有两个带互补 media 的 source，querySelector 只取第一个，
+        // 曾因此只提升了移动端，桌面端切过去永远是骨架屏。
+        var ss = p.querySelectorAll('source[data-srcset]');
+        for (var k = 0; k < ss.length; k++) {
+            ss[k].setAttribute('srcset', ss[k].getAttribute('data-srcset'));
+            ss[k].removeAttribute('data-srcset');
+        }
+        var i = p.querySelector('img[data-src]');
+        if (i) {
+            fill(i);
+        }
+    }
+
+    // 分类 tile 等裸 <img>：填回真 src（幂等，重复调用无副作用）
+    function fill(i) {
+        if (i.hasAttribute('data-src')) {
+            i.setAttribute('src', i.getAttribute('data-src'));
+            i.removeAttribute('data-src');
+        }
+    }
+
+    function promoteTiles() {
+        var list = document.querySelectorAll('img.folix-defer[data-src]');
+        for (var j = 0; j < list.length; j++) {
+            fill(list[j]);
+        }
+    }
+
+    function loadAll() {
+        pending().forEach(promote);
+        promoteTiles();
+    }
+
+    // 一帧一帧放行：非首帧之间不互相抢带宽，也不与首帧抢
+    function loadStaggered() {
+        var list = pending();
+        var n = 0;
+        (function step() {
+            if (n >= list.length) {
+                return;
+            }
+            promote(list[n]);
+            n += 1;
+            setTimeout(step, STAGGER);
+        })();
+    }
+
+    function arm() {
+        var hasBanner = !!document.querySelector('picture.folix-banner-picture');
+        if (!hasBanner && !document.querySelector('img.folix-defer[data-src]')) {
+            return;
+        }
+        var fired = false;
+        var go = function () {
+            if (fired) {
+                return;
+            }
+            fired = true;
+            promoteTiles();
+            if (hasBanner) {
+                loadStaggered();
+            }
+        };
+        // 首帧图落地才放行其余帧与 tile——这是整件事的关键：把带宽让给 LCP 图。
+        // 两端图走 <source srcset>，<img> 没有 src，但候选加载完仍会触发 img 的
+        // load；而 complete 在"尚未选中候选"时也为 true，所以必须同时看 currentSrc。
+        var first = hasBanner ? document.querySelector('picture.folix-banner-picture img') : null;
+        if (first && (!first.complete || !first.currentSrc)) {
+            first.addEventListener('load', go);
+            first.addEventListener('error', go);
+        } else if (hasBanner) {
+            setTimeout(go, 0);
+        }
+        window.addEventListener('load', function () { setTimeout(go, 500); });
+        setTimeout(go, CAP);
+
+        // 提前滚到 tile 区时不必等首帧，否则用户看到的是空方块。
+        // 阈值 100px 而不是直接观察交叉：桌面 900px 高的视口下 tile 本来就在
+        // "视口 + rootMargin" 范围内，IntersectionObserver 会在加载当场判定相交，等于没延迟。
+        var scrolled = false;
+        window.addEventListener('scroll', function () {
+            if (scrolled || (window.pageYOffset || document.documentElement.scrollTop || 0) < 100) {
+                return;
+            }
+            scrolled = true;
+            promoteTiles();
+        }, { passive: true, once: false });
+
+        // 手动翻帧不等错峰，否则切过去是骨架屏
+        if (!hasBanner) {
+            return;
+        }
+        var slider = document.querySelector('[data-content-type="slider"]');
+        if (slider) {
+            ['click', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) {
+                slider.addEventListener(ev, function () { setTimeout(loadAll, 0); }, { passive: true });
+            });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', arm);
+    } else {
+        arm();
+    }
+})();
+</script>

@@ -2,7 +2,10 @@
 /**
  * Folix Game Theme - Product Gallery Template
  *
- * 简化版：输出单张产品小图，不使用 Fotorama
+ * 多图 gallery：沿用原生 Fotorama，缩略图固定在底部（桌面/移动一致）。
+ * 与原生模板的差异只有两处：
+ *   1. 产品只有一张图时关掉 nav，避免多出一条无意义的缩略图条；
+ *   2. 静态图补上 width/height，减少 JS 初始化前的布局偏移（无主图时不写，占位图比例不同）。
  *
  * @var $block \Magento\Catalog\Block\Product\View\Gallery
  * @var $escaper \Magento\Framework\Escaper
@@ -11,20 +14,50 @@
 
 <?php
 $images = $block->getGalleryImages()->getItems();
-$mainImage = !empty($images) ? $block->getGalleryImages()->getFirstItem() : null;
+$mainImage = current(array_filter($images, function ($img) use ($block) {
+    return $block->isMainImage($img);
+}));
+
+if (!empty($images) && empty($mainImage)) {
+    $mainImage = $block->getGalleryImages()->getFirstItem();
+}
 
 $helper = $block->getData('imageHelper');
 $mainImageData = $mainImage ?
     $mainImage->getData('medium_image_url') :
     $helper->getDefaultPlaceholderUrl('image');
+$imageWidth = $block->getImageAttribute('product_page_image_medium', 'width');
+$imageHeight = $block->getImageAttribute('product_page_image_medium', 'height');
+
+// gallery 的全局配置在 etc/view.xml，这里仅做单图产品的局部覆盖
+$galleryOptions = json_decode($block->getGalleryOptions()->getOptionsJson(), true) ?: [];
+if (count($images) < 2) {
+    $galleryOptions['nav'] = false;
+}
 ?>
 
-<div class="gallery-placeholder">
+<div class="gallery-placeholder _block-content-loading" data-gallery-role="gallery-placeholder">
     <img
         alt="<?= $escaper->escapeHtmlAttr($block->getProduct()->getName()) ?>"
-        class="pdp-product-image"
+        class="gallery-placeholder__image"
         src="<?= /* @noEscape */ $mainImageData ?>"
-        width="100"
-        height="100"
+        <?= $mainImage && $imageWidth ? 'width="' . $escaper->escapeHtmlAttr($imageWidth) . '"' : '' ?>
+        <?= $mainImage && $imageHeight ? 'height="' . $escaper->escapeHtmlAttr($imageHeight) . '"' : '' ?>
     />
+    <link itemprop="image" href="<?= /* @noEscape */ $mainImageData ?>">
 </div>
+<?php // phpcs:ignore Magento2.Legacy.PhtmlTemplate ?>
+<script type="text/x-magento-init">
+    {
+        "[data-gallery-role=gallery-placeholder]": {
+            "mage/gallery/gallery": {
+                "mixins":["magnifier/magnify"],
+                "magnifierOpts": <?= /* @noEscape */ $block->getMagnifier() ?>,
+                "data": <?= /* @noEscape */ $block->getGalleryImagesJson() ?>,
+                "options": <?= /* @noEscape */ json_encode($galleryOptions) ?>,
+                "fullscreen": <?= /* @noEscape */ $block->getGalleryOptions()->getFSOptionsJson() ?>,
+                "breakpoints": <?= /* @noEscape */ $block->getBreakpoints() ?>
+            }
+        }
+    }
+</script>
