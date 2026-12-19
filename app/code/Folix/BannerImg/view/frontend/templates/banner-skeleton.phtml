@@ -37,6 +37,8 @@ picture.folix-banner-picture{display:contents}
     var STAGGER = 1500;
     // 硬上限：首帧图 load/error 都不触发（缓存命中、扩展干预）时兜底放行
     var CAP = 8000;
+    // 1x1 透明占位：仅在 picture 里已经没有任何可用原图地址时用，避免留一个永久骨架屏
+    var BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
     function pending() {
         return Array.prototype.filter.call(
@@ -46,16 +48,24 @@ picture.folix-banner-picture{display:contents}
     }
 
     function promote(p) {
-        // 必须遍历：两端图有两个带互补 media 的 source，querySelector 只取第一个，
-        // 曾因此只提升了移动端，桌面端切过去永远是骨架屏。
-        var ss = p.querySelectorAll('source[data-srcset]');
-        for (var k = 0; k < ss.length; k++) {
-            ss[k].setAttribute('srcset', ss[k].getAttribute('data-srcset'));
-            ss[k].removeAttribute('data-srcset');
-        }
+        // 必须遍历：两端图现在最多有 4 个 source（WebP ×2 + 原图 ×2），
+        // querySelector 只取第一个，曾因此只提升了移动端，桌面端切过去永远是骨架屏。
+        promoteSources(p);
         var i = p.querySelector('img[data-src]');
         if (i) {
             fill(i);
+        }
+    }
+
+    // 提升节点内所有待定的 <source>（WebP 版与原图版一起）
+    function promoteSources(node) {
+        if (!node || !node.querySelectorAll) {
+            return;
+        }
+        var ss = node.querySelectorAll('source[data-srcset]');
+        for (var k = 0; k < ss.length; k++) {
+            ss[k].setAttribute('srcset', ss[k].getAttribute('data-srcset'));
+            ss[k].removeAttribute('data-srcset');
         }
     }
 
@@ -70,6 +80,9 @@ picture.folix-banner-picture{display:contents}
     function promoteTiles() {
         var list = document.querySelectorAll('img.folix-defer[data-src]');
         for (var j = 0; j < list.length; j++) {
+            // tile 现在被包在 <picture> 里，WebP 版挂在兄弟 <source> 上，
+            // 只填 img 的 src 永远不会命中它。
+            promoteSources(list[j].parentNode);
             fill(list[j]);
         }
     }
@@ -145,6 +158,73 @@ picture.folix-banner-picture{display:contents}
             });
         }
     }
+
+    // WebP 取不到时的兜底。
+    //
+    // 为什么必须有：<picture> 一旦选中某个 <source>，该候选加载失败就**不会**回退到
+    // <img>——规范如此，浏览器一致。所以「HTML 里写了 x.jpg.webp」这件事本身不安全：
+    // 本 nginx 配置对 /media/ 是 try_files ... /get.php，文件不在时落到 Magento 再回 404，
+    // 而 Cloudflare 会把这个 404 按 max-age=691200（8 天）缓存在边缘（实测 cf-cache-status: HIT）。
+    // 典型触发场景：缓存中的页面 HTML 引用着某个 webp，而 pub/media 里的副本被清掉或换过
+    //（renditions 重建、媒体迁移、只同步了原图的新节点）。此时插件不会重跑——HTML 正是从
+    // 缓存里出来的——没有任何东西会把文件补回来，用户只能连续 8 天看到破图。
+    //
+    // 做法：摘掉该 <picture> 里所有 webp source，选择算法随即重跑，命中同 media 的原图 source；
+    // 两端图靠剩下的带 media source，单端图靠 img 自己的原图 src。
+    // 用捕获阶段监听：img 的 error 不冒泡，只能靠 capture 做事件委托。
+    function armWebpFallback() {
+        document.addEventListener('error', function (e) {
+            recoverWebp(e.target);
+        }, true);
+        // 补扫已经错完了的：首帧的 webp source 带 eager + fetchpriority=high，HTML 一到
+        // 预扫描器就发请求；CF 边缘命中的 404 比 DOM 解析完还快，光靠监听会错过。
+        // 所以必须同步扫一遍已错的图，不能等 DOMContentLoaded。
+        var imgs = document.getElementsByTagName('img');
+        for (var n = 0; n < imgs.length; n++) {
+            recoverWebp(imgs[n]);
+        }
+    }
+
+    function recoverWebp(img) {
+        if (!img || img.tagName !== 'IMG' || img.getAttribute('data-webp-failed')) {
+            return;
+        }
+        var pic = img.parentNode;
+        if (!pic || pic.tagName !== 'PICTURE') {
+            return;
+        }
+        var webp = pic.querySelectorAll('source[type="image/webp"]');
+        if (!webp.length) {
+            return;
+        }
+        // 只对“确实错完了”的图动手：currentSrc 已指向候选、加载已结束且 naturalWidth 为 0。
+        // 未开始 / 进行中的图不能碰，否则会把还没取回来的 webp 一并抹掉，白丢优化。
+        if (!(img.complete && img.currentSrc && img.naturalWidth === 0)) {
+            return;
+        }
+        img.setAttribute('data-webp-failed', '1');
+        var hasOriginal = !!pic.querySelector('source[srcset]:not([type="image/webp"])');
+        // querySelectorAll 返回的是静态列表，不能用 while(list.length) 配合 list[0] 边数边删：
+        // 首项离开父节点后 list[0].parentNode 就是 null，直接抛异常，整个补扫循环会被
+        // 一起打断（两端图有两个 webp source，只会摘掉第一个，第二个永久留着破图）。
+        for (var m = webp.length - 1; m >= 0; m--) {
+            if (webp[m].parentNode) {
+                webp[m].parentNode.removeChild(webp[m]);
+            }
+        }
+        // 有带 media 的原图 source 就交给它，浏览器会按视口重选；否则补 img.src。
+        // 单端图此时 pic 里已无 source，img 自己的 src/data-src 即原图。
+        if (!hasOriginal && !img.getAttribute('src') && !img.getAttribute('data-src')) {
+            img.src = BLANK;
+        }
+        if (img.getAttribute('data-src')) {
+            fill(img);
+        }
+    }
+
+    // 监听必须在脚本执行当刻就挂上，不能进 DOMContentLoaded：
+    // 本函数依赖上面的补扫兼顾解析完的图，两者缺一不可。
+    armWebpFallback();
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', arm);

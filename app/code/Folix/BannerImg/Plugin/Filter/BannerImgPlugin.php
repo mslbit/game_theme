@@ -9,6 +9,7 @@ namespace Folix\BannerImg\Plugin\Filter;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
+use Folix\BannerImg\Model\WebpGenerator;
 use Magento\Framework\Filter\Template;
 use Psr\Log\LoggerInterface;
 
@@ -39,6 +40,10 @@ use Psr\Log\LoggerInterface;
  *
  * 断点 767px 取自 PageBuilder 自身配置（theme etc/view.xml
  * breakpoints/mobile/conditions/max-width=767px），与官方生成的媒体查询一致。
+ *
+ * 另挂 WebP：<picture> 已经建好，加一个带 type="image/webp" 的 <source> 是顺理
+ * 成章的一步——不支持 WebP 的老浏览器自动回退到原图，不需要任何判断。图取不到
+ * 本地文件或转换失败时 forUrl() 返回 null，HTML 与改动前完全一致。
  */
 class BannerImgPlugin
 {
@@ -73,11 +78,18 @@ class BannerImgPlugin
     private $logger;
 
     /**
-     * @param LoggerInterface $logger
+     * @var WebpGenerator
      */
-    public function __construct(LoggerInterface $logger)
+    private $webp;
+
+    /**
+     * @param LoggerInterface $logger
+     * @param WebpGenerator $webp
+     */
+    public function __construct(LoggerInterface $logger, WebpGenerator $webp)
     {
         $this->logger = $logger;
+        $this->webp = $webp;
     }
 
     /**
@@ -197,11 +209,26 @@ class BannerImgPlugin
 
         $bothEnds = $desktop !== '' && $mobile !== '';
         if ($bothEnds) {
-            $picture->appendChild($this->createSource($document, self::MOBILE_MEDIA, $mobile, $isFirstSlide));
-            $picture->appendChild($this->createSource($document, self::DESKTOP_MEDIA, $desktop, $isFirstSlide));
+            $ends = [[self::MOBILE_MEDIA, $mobile], [self::DESKTOP_MEDIA, $desktop]];
+            // WebP 版必须排在同 media 的原图之前：<picture> 取的是第一个 media 命中
+            // 且 type 受支持的 source，排在后面就永远不会被选中。
+            foreach ($ends as $end) {
+                $webp = $this->webp->forUrl($end[1]);
+                if ($webp !== null) {
+                    $picture->appendChild($this->createSource($document, $end[0], $webp, $isFirstSlide, true));
+                }
+            }
+            foreach ($ends as $end) {
+                $picture->appendChild($this->createSource($document, $end[0], $end[1], $isFirstSlide));
+            }
             $fallback = '';
         } else {
             $fallback = $desktop !== '' ? $desktop : $mobile;
+            // 单端图：不带 media 的 WebP source 命中所有视口，<img> 作无 WebP 回退
+            $webp = $this->webp->forUrl($fallback);
+            if ($webp !== null) {
+                $picture->appendChild($this->createSource($document, '', $webp, $isFirstSlide, true));
+            }
         }
 
         $img = $document->createElement('img');
@@ -231,15 +258,26 @@ class BannerImgPlugin
      * srcset 时部分浏览器只看 source 上的值。
      *
      * @param DOMDocument $document
-     * @param string $media
+     * @param string $media 空串表示不写 media 属性（对所有视口生效）
      * @param string $url
      * @param bool $eager
+     * @param bool $isWebp
      * @return DOMElement
      */
-    private function createSource(DOMDocument $document, string $media, string $url, bool $eager): DOMElement
-    {
+    private function createSource(
+        DOMDocument $document,
+        string $media,
+        string $url,
+        bool $eager,
+        bool $isWebp = false
+    ): DOMElement {
         $source = $document->createElement('source');
-        $source->setAttribute('media', $media);
+        if ($media !== '') {
+            $source->setAttribute('media', $media);
+        }
+        if ($isWebp) {
+            $source->setAttribute('type', 'image/webp');
+        }
         // 非首帧连同 source 一起延迟，否则 srcset 会绕过 img 的占位直接发起请求
         $source->setAttribute($eager ? 'srcset' : 'data-srcset', $url);
         if ($eager) {
@@ -288,13 +326,29 @@ class BannerImgPlugin
             $img->setAttribute('decoding', 'async');
             $img->setAttribute('data-src', $src);
             $img->removeAttribute('src');
+
+            // 包进 <picture> 才能挂 WebP <source>，<img> 继续拿原格式作回退。
+            // <picture> 默认 display:contents 不产生盒子，现有的后代选择器
+            // img.folix-defer[data-src] 与加载器的 querySelectorAll 都不受影响。
+            // WebP source 同样写 data-srcset：直接写 srcset 会让 tile 在首屏就发起
+            // 请求，把刚建立起来的延迟加载又破掉。
+            $picture = $document->createElement('picture');
+            $img->parentNode->insertBefore($picture, $img);
+            $picture->appendChild($img);
+            $webp = $this->webp->forUrl($src);
+            if ($webp !== null) {
+                $picture->insertBefore($this->createSource($document, '', $webp, false, true), $img);
+            }
+
             // 无 JS（或内联脚本被拦）时不能永久空着：主题给 tile 预留了
             // aspect-ratio 占位，所以直接补一张真图会让空占位与真图叠成两个方块，
             // noscript 里同时附一条隐藏规则。脚本启用时 noscript 内容是 raw text，
             // 该 <style> 不会被应用。
-            $img->parentNode->insertBefore(
+            // 必须插在 <picture> 外面：picture 只允许 source 与单个 img 作子节点。
+            // 兜底图用原格式，不用 WebP——会走到 noscript 的本就是老环境。
+            $picture->parentNode->insertBefore(
                 $this->createNoscriptFallback($document, $src, $img->getAttribute('alt')),
-                $img->nextSibling
+                $picture->nextSibling
             );
         }
     }

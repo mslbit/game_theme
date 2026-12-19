@@ -11,10 +11,24 @@
  */
 
 // ============================================================================
-//  Google Fonts Import
+//  自托管字体（Inter 可变字体，latin 子集 47 KB）
 // ============================================================================
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;600;700;900&display=swap');
+//  注意：原先这里是一行 @import url('https://fonts.googleapis.com/css2?...')
+//  LESS 编译器会把远程 @import 整行丢弃，编译产物里根本不存在该语句，
+//  导致 Inter / Noto Sans SC 从未被加载，全站一直在用系统字体兜底。
+//  改为本地 @font-face，只覆盖 latin，中文由 unicode-range 直接跳过。
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('@{baseDir}fonts/inter-var-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+        U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+        U+FEFF, U+FFFD;
+}
 
 // ============================================================================
 //  原生字体变量覆盖（确保全局生效）
