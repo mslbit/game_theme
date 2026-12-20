@@ -21,6 +21,10 @@ use Psr\Log\LoggerInterface;
  * 并发保护：非阻塞 flock。抢不到锁说明别的进程正在转，本次直接返回 null
  * 走原图，宁可这一屏没优化，也不能让一次页面渲染卡在图片转换上。
  *
+ * 地址来源不可信，必须校验：编辑器 Insert Image 会把 URL 写成 .renditions/…
+ * （见 sourceUrl()），那是派生目录而不是源头，被整段清掉时模块不会按需重建。
+ * 这类地址一律先探文件在不在，不在且母图在就退回母图。
+ *
  * 锁文件放 var/tmp 而不是产物旁边：写在 pub/media 里会永久留下 0 字节的
  * x.jpg.webp.lock，污染媒体目录（媒体同步、备份、目录遍历都会带上它），
  * 并且能被外部直接请求到。用产物路径的 sha1 命名，用完即删。
@@ -52,6 +56,12 @@ class WebpGenerator
     private const SOURCE_EXTENSIONS = ['jpg' => true, 'jpeg' => true, 'png' => true];
 
     /**
+     * MediaGalleryRenditions 的产物目录前缀（模块常量 RENDITIONS_DIRECTORY_NAME
+     * 是 '.renditions'，拼进路径后带一层斜杠）
+     */
+    private const RENDITIONS_PREFIX = '.renditions/';
+
+    /**
      * @var string|null
      */
     private $mediaRoot;
@@ -74,6 +84,13 @@ class WebpGenerator
      * @var array
      */
     private $memo = [];
+
+    /**
+     * sourceUrl() 的结果缓存：一次首页渲染里同一个派生地址会被 img 与 webp 各问一遍
+     *
+     * @var array
+     */
+    private $realign = [];
 
     /**
      * @param DirectoryList $directoryList
@@ -144,13 +161,105 @@ class WebpGenerator
     }
 
     /**
+     * 把内容里写死的 .renditions 派生地址退回母图地址
+     *
+     * PageBuilder/CMS 里的 tile 图片是后台点 Insert Image 插进来的，那一刻
+     * Magento\MediaGalleryRenditions\Plugin\SetRenditionPath 会把写进内容的路径改成
+     * .renditions/<原相对路径>，之后这个字符串就永久固化在 cms_block.content 里。
+     * 而 .renditions 是派生物：只在模块自己的批量任务（配置变更、资源删除）里重建，
+     * 请求时不会补 —— 与产品图的 cache 目录不同，那里 nginx 会落到 get.php 现生成，
+     * 这里只会走到 MediaStorage\App\Media 的 setPlaceholderImage()，返回 200 的占位灰图。
+     * 所以派生文件一旦缺失（目录被清、媒体只同步了一半、renditions 开关后来才打开），
+     * 光靠前端 JS 兜不住：原图也 404/灰图。
+     *
+     * 退回条件卡得很死，避免把好端端的地址改坏：只有「派生文件确实不在」且
+     * 「母图确实在」才改；两个都不在时保持原样（改了同样取不到，还多一次 302 面）。
+     * 非 .renditions 地址（wysiwyg 母图、banner）在第一次 strpos 就返回，不产生 stat。
+     *
+     * @param string $url
+     * @return string 能退回则返回母图 URL，否则原样返回
+     */
+    public function sourceUrl(string $url): string
+    {
+        if ($this->mediaRoot === null || $url === '') {
+            return $url;
+        }
+        if (isset($this->realign[$url])) {
+            return $this->realign[$url];
+        }
+        $this->realign[$url] = $this->realignUrl($url);
+
+        return $this->realign[$url];
+    }
+
+    /**
+     * sourceUrl 的实现，只做一次 URL 解析与至多两次 stat
+     *
+     * @param string $url
+     * @return string
+     */
+    private function realignUrl(string $url): string
+    {
+        $path = parse_url($url, PHP_URL_PATH);
+        if (!is_string($path) || strpos($path, self::RENDITIONS_PREFIX) === false) {
+            return $url;
+        }
+        $marker = '/media/';
+        $at = strpos($path, $marker);
+        if ($at === false) {
+            return $url;
+        }
+        $relative = substr($path, $at + strlen($marker));
+        if ($relative === '' || strpos($relative, '..') !== false) {
+            return $url;
+        }
+        if (strpos($relative, self::RENDITIONS_PREFIX) !== 0) {
+            return $url;
+        }
+        if ($this->existsNonEmpty($this->mediaRoot . '/' . $relative)) {
+            // 派生文件在，就按内容里写的地址取：它已经被模块按配置的宽高上限压过
+            //（实测母图 2048×1940/2550KB 对应 rendition 1000×947/1125KB），换母图是倒退
+            return $url;
+        }
+        $base = substr($relative, strlen(self::RENDITIONS_PREFIX));
+        if ($base === '' || !$this->existsNonEmpty($this->mediaRoot . '/' . $base)) {
+            return $url;
+        }
+        // 整段 /media/<relative> 是 path 的原文子串，按长度精确 splice，
+        // 不能只替前缀——相对路径里还可能再出现 .renditions/。query 与 fragment 不动
+        $needle = $marker . $relative;
+        $pos = strpos($url, $needle);
+        if ($pos === false) {
+            return $url;
+        }
+
+        return substr($url, 0, $pos) . $marker . $base . substr($url, $pos + strlen($needle));
+    }
+
+    /**
+     * 媒体同步/上传中断留下的 0 字节文件，对取图而言等于不存在
+     *
+     * @param string $file
+     * @return bool
+     */
+    private function existsNonEmpty(string $file): bool
+    {
+        return is_file($file) && filesize($file) > 0;
+    }
+
+    /**
      * 只做映射与生成，供 forUrl 缓存、也供 CLI 预热直接调用
+     *
+     * 进来的地址先过 sourceUrl()，因此产物永远落在真正存在的那个文件旁边：
+     * 派生文件在就落在 .renditions 里，不在就落在母图旁边，不会生成一个
+     * 指向已删除文件的 webp。
      *
      * @param string $url
      * @return string|null
      */
     private function resolve(string $url): ?string
     {
+        $url = $this->sourceUrl($url);
         $relative = $this->mediaRelative($url);
         if ($relative === null) {
             return null;

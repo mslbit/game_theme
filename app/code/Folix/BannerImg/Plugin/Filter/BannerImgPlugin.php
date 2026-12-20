@@ -44,6 +44,10 @@ use Psr\Log\LoggerInterface;
  * 另挂 WebP：<picture> 已经建好，加一个带 type="image/webp" 的 <source> 是顺理
  * 成章的一步——不支持 WebP 的老浏览器自动回退到原图，不需要任何判断。图取不到
  * 本地文件或转换失败时 forUrl() 返回 null，HTML 与改动前完全一致。
+ *
+ * 两个入口取到的 URL 都先过 WebpGenerator::sourceUrl()：后台 Insert Image 写进内容
+ * 的是 .renditions/<原路径>，那是派生目录且不会按需重建，文件缺失时连原图都会退成
+ * 占位灰图——此时退回母图，图片与 webp 副本一起换边，不会留下指向已删文件的引用。
  */
 class BannerImgPlugin
 {
@@ -209,6 +213,10 @@ class BannerImgPlugin
         if ($desktop === '' && $mobile === '') {
             return;
         }
+        // 后台选图走 Insert Image，写进内容的可能是 .renditions 派生地址；
+        // 那个目录被清掉后连原图都是占位灰图，所以先按磁盘实际情况校正回母图
+        $desktop = $this->webp->sourceUrl($desktop);
+        $mobile = $this->webp->sourceUrl($mobile);
 
         $document = $wrapper->ownerDocument;
         $picture = $document->createElement('picture');
@@ -401,6 +409,10 @@ class BannerImgPlugin
                 // data:/blob:/协议相对等一律不动，避免把占位图弄成空白
                 continue;
             }
+            // CMS 里写死的可能是 .renditions 派生地址，而该目录不会按需重建。
+            // 文件已不在时改指母图，让 data-src、noscript 兜底图与 webp 三者
+            // 一起换边；派生文件在则原样返回，不改变现有行为
+            $src = $this->webp->sourceUrl($src);
             $classes = trim($img->getAttribute('class') . ' ' . self::DEFER_IMG_CLASS);
             $img->setAttribute('class', $classes);
             $img->setAttribute('decoding', 'async');

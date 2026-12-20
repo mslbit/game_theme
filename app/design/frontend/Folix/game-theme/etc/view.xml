@@ -7,14 +7,29 @@
 <view xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Config/etc/view.xsd">
     <media>
         <images module="Magento_Catalog">
-            <!-- Product list page images - 300x450 长方形标准 -->
+            <!-- Product list page images - 520x693（3:4，与产品母图同比例）
+                 宽度按 PC 产品卡实测渲染框 259 CSS px × DPR 2 取整：低于这个值浏览器
+                 就要把图放大，客户交 900x1200 也白交。高度 693 = 520 ÷ 0.75，保证
+                 3:4 源图填满整框（旧值 400x450 比例 0.889，只能出 338x450，白丢 15% 宽）。
+                 -1 是 Luma 给列数变体预留的 id，主题不定义就继承 Luma 的 240x300，一并对齐。 -->
             <image id="category_page_grid" type="small_image">
-                <width>400</width>
-                <height>450</height>
+                <width>520</width>
+                <height>693</height>
+            </image>
+            <image id="category_page_grid-1" type="small_image">
+                <width>520</width>
+                <height>693</height>
             </image>
             <image id="category_page_list" type="small_image">
                 <width>300</width>
-                <height>450</height>
+                <height>400</height>
+            </image>
+            <!-- 首页 widget-product-grid（Magento_CatalogWidget grid.phtml 写死用这个 id）
+                 此前主题没覆盖，一直吃 Luma 的 240x300，出图 225x300 被塞进 259px 的框里
+                 放大 —— 这就是产品卡发虚的正主。抬到和 category_page_grid 同档。 -->
+            <image id="new_products_content_widget_grid" type="small_image">
+                <width>520</width>
+                <height>693</height>
             </image>
             
             <!-- Cart 购物车缩略图 - 保持原生的 150x150 正方形 -->
