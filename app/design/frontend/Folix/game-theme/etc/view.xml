@@ -7,18 +7,20 @@
 <view xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Config/etc/view.xsd">
     <media>
         <images module="Magento_Catalog">
-            <!-- Product list page images - 520x693（3:4，与产品母图同比例）
-                 宽度按 PC 产品卡实测渲染框 259 CSS px × DPR 2 取整：低于这个值浏览器
-                 就要把图放大，客户交 900x1200 也白交。高度 693 = 520 ÷ 0.75，保证
-                 3:4 源图填满整框（旧值 400x450 比例 0.889，只能出 338x450，白丢 15% 宽）。
+            <!-- Product list page images - 400x533（3:4，与产品母图同比例）
+                 PC 产品卡实测渲染框 259 CSS px，400 宽保证 DPR1 纯缩不放；高度
+                 533 = 400 ÷ 0.75，保证 3:4 源图填满整框（旧值 400x450 比例 0.889，
+                 只能出 338x450，白丢 15% 宽）。曾试过 520x693（Retina 也无损），
+                 但单卡 58KB→首页产品图多 ~180KB，源站 1.2Mbps 下慢 ~1.2s，
+                 实测后定 400 折中档（单卡 39KB）。
                  -1 是 Luma 给列数变体预留的 id，主题不定义就继承 Luma 的 240x300，一并对齐。 -->
             <image id="category_page_grid" type="small_image">
-                <width>520</width>
-                <height>693</height>
+                <width>400</width>
+                <height>533</height>
             </image>
             <image id="category_page_grid-1" type="small_image">
-                <width>520</width>
-                <height>693</height>
+                <width>400</width>
+                <height>533</height>
             </image>
             <image id="category_page_list" type="small_image">
                 <width>300</width>
@@ -28,8 +30,8 @@
                  此前主题没覆盖，一直吃 Luma 的 240x300，出图 225x300 被塞进 259px 的框里
                  放大 —— 这就是产品卡发虚的正主。抬到和 category_page_grid 同档。 -->
             <image id="new_products_content_widget_grid" type="small_image">
-                <width>520</width>
-                <height>693</height>
+                <width>400</width>
+                <height>533</height>
             </image>
             
             <!-- Cart 购物车缩略图 - 保持原生的 150x150 正方形 -->
