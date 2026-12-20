@@ -6,6 +6,8 @@
  * 不等待 styles CSS（跨境下载慢）加载完成。
  * 规则与 view/frontend/web/css/source/_module.less 保持一致。
  * 骨架是 <img> 自身的 background：图片绘制后自然覆盖，无 JS、无 class 切换。
+ * 例外：后台 Background Size 不是 Cover 的帧（class 带 folix-banner-fit-），
+ * 图填不满盒子，骨架会永久露在空白区，所以那类帧不画骨架。
  *
  * 同时驱动两路延迟加载（占位属性由 Plugin/Filter/BannerImgPlugin 写入）：
  * 非首帧 banner（picture.folix-banner-picture 内的 data-src/data-srcset）与
@@ -25,6 +27,7 @@ div[data-content-type='slider']:not(.slick-initialized)>[data-content-type='slid
 [data-background-images]{position:relative}
 picture.folix-banner-picture{display:contents}
 [data-background-images] img.folix-banner-img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;background:linear-gradient(110deg,rgba(100,116,139,.25) 30%,rgba(203,213,225,.55) 45%,rgba(100,116,139,.25) 60%);background-size:200% 100%;animation:folix-shimmer 1.4s linear infinite}
+[data-background-images] img.folix-banner-img[class*="folix-banner-fit-"]{background:none;animation:none}
 [data-background-images] .pagebuilder-overlay{position:relative;z-index:1}
 [data-background-images]:has(>picture.folix-banner-picture){background-image:none !important}
 .homepage-features-section img.folix-defer[data-src]{background:linear-gradient(110deg,rgba(100,116,139,.15) 30%,rgba(203,213,225,.40) 45%,rgba(100,116,139,.15) 60%);background-size:200% 100%;animation:folix-shimmer 1.4s linear infinite}

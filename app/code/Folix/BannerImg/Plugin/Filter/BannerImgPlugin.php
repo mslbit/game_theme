@@ -141,6 +141,7 @@ class BannerImgPlugin
         $nodes = $xpath->query('//*[@data-background-images and normalize-space(@data-background-images) != "{}"]');
 
         $bgClasses = [];
+        $fits = $this->collectFitStyles($document);
         $isFirstSlide = true;
         foreach ($nodes as $node) {
             /* @var DOMElement $node */
@@ -148,7 +149,12 @@ class BannerImgPlugin
             if (empty($images['desktop_image']) && empty($images['mobile_image'])) {
                 continue;
             }
-            $this->insertPicture($node, $images, $isFirstSlide);
+            $this->insertPicture(
+                $node,
+                $images,
+                $isFirstSlide,
+                $fits[$node->getAttribute('data-pb-style')] ?? []
+            );
             // 只有真正渲染出 <img> 才允许摘背景——否则该节点会彻底没有图
             $bgClasses = array_merge($bgClasses, $this->detachBackgroundClasses($node));
             $isFirstSlide = false;
@@ -193,9 +199,10 @@ class BannerImgPlugin
      * @param DOMElement $wrapper
      * @param array $images
      * @param bool $isFirstSlide
+     * @param array $fit 后台 Background Size / Position 映射出的 object-* 值
      * @return void
      */
-    private function insertPicture(DOMElement $wrapper, array $images, bool $isFirstSlide): void
+    private function insertPicture(DOMElement $wrapper, array $images, bool $isFirstSlide, array $fit = []): void
     {
         $desktop = isset($images['desktop_image']) ? (string) $images['desktop_image'] : '';
         $mobile = isset($images['mobile_image']) ? (string) $images['mobile_image'] : '';
@@ -246,6 +253,24 @@ class BannerImgPlugin
         if ($isFirstSlide) {
             $img->setAttribute('fetchpriority', 'high');
         }
+        // 后台的 Background Size / Background Position 写进内联 style：内联优先于
+        // _module.less 与 critical CSS 里的 object-fit:cover，那个只是未设样式时的
+        // 默认值。客户在后台改这两个字段（或改 Minimum Height）不需要动代码。
+        $style = [];
+        if (!empty($fit['object-fit'])) {
+            $style[] = 'object-fit:' . $fit['object-fit'];
+        }
+        if (!empty($fit['object-position'])) {
+            $style[] = 'object-position:' . $fit['object-position'];
+        }
+        if ($style !== []) {
+            $img->setAttribute('style', implode(';', $style));
+        }
+        // 非 cover 时图不会铺满盒子，露出的那一条会变成永久骨架扫光，所以去掉骨架
+        // ——原生 PageBuilder 的 contain 同样是露出页面底色，行为保持一致
+        if (($fit['object-fit'] ?? 'cover') !== 'cover') {
+            $img->setAttribute('class', 'folix-banner-img folix-banner-fit-' . $fit['object-fit']);
+        }
         $picture->appendChild($img);
 
         $wrapper->insertBefore($picture, $wrapper->firstChild);
@@ -284,6 +309,61 @@ class BannerImgPlugin
             $source->setAttribute('fetchpriority', 'high');
         }
         return $source;
+    }
+
+    /**
+     * 从 PageBuilder 的 [data-pb-style=XXXX] 规则里取出 Background Size / Position，
+     * 映射成 <img> 的 object-fit / object-position
+     *
+     * 这两个字段就是后台 slide 样式里的 Cover / Contain / Auto 与下拉框的位置选择，
+     * 接管渲染后必须跟着它们走，否则等于把后台设置写死（实测线上第 2 帧选的是
+     * contain + left top，而模块此前一律按 cover 输出）。background-repeat 在
+     * object-fit 语义里没有对应物，忽略。
+     *
+     * PB 把 master 与按设备的样式都写在同一张样式表里，后出现的覆盖先出现的，
+     * 与浏览器自身的层叠结果一致。
+     *
+     * @param DOMDocument $document
+     * @return array<string, array<string, string>> pb-style ID => style 片段
+     */
+    private function collectFitStyles(DOMDocument $document): array
+    {
+        // PB: Cover / Contain / Auto -> CSS background-size: cover / contain / auto
+        $sizes = ['cover' => 'cover', 'contain' => 'contain', 'auto' => 'none'];
+        $map = [];
+
+        foreach ($document->getElementsByTagName('style') as $style) {
+            $css = $style->textContent;
+            if (strpos($css, 'data-pb-style=') === false
+                || (strpos($css, 'background-size') === false && strpos($css, 'background-position') === false)
+            ) {
+                continue;
+            }
+            if (!preg_match_all('/\[data-pb-style=([A-Za-z0-9]+)\]\s*\{([^}]*)\}/', $css, $rules, PREG_SET_ORDER)) {
+                continue;
+            }
+            foreach ($rules as $rule) {
+                $entry = [];
+                if (preg_match('/background-size\s*:\s*([^;}]+)/', $rule[2], $m)) {
+                    $value = strtolower(trim($m[1]));
+                    if (isset($sizes[$value])) {
+                        $entry['object-fit'] = $sizes[$value];
+                    }
+                }
+                if (preg_match('/background-position\s*:\s*([^;}]+)/', $rule[2], $m)) {
+                    $value = trim($m[1]);
+                    // 值来自后台生成的 CSS，限死字符集再写进 style 属性
+                    if ($value !== '' && preg_match('/^[a-z0-9%.,()\/ -]+$/i', $value)) {
+                        $entry['object-position'] = $value;
+                    }
+                }
+                if ($entry !== []) {
+                    $map[$rule[1]] = $entry;
+                }
+            }
+        }
+
+        return $map;
     }
 
     /**

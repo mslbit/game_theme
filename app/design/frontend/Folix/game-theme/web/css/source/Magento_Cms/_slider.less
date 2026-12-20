@@ -283,6 +283,13 @@
 .media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__m) {
     div[data-content-type='slider'] {
         border-radius: 0;
+
+        // 通栏：抵掉 _global.less 在这个断点给 .page-main 加的 10px 左右内边距。
+        // 这是 PageBuilder 后台唯一做不到的事（row 的 contained / full-width /
+        // full-bleed 三种 appearance 都不产生 100vw 逃逸），除此之外
+        // 高度与背景样式一律保持后台取值，不在这里写死。
+        margin-left: -@indent__s;
+        margin-right: -@indent__s;
         
         .slick-slide {
             min-height: 300px;
@@ -324,6 +331,8 @@
         }
     }
     
+    // 高度保持后台的 Minimum Height（PB 会写成内联 min-height，优先级比这里高，
+    // 这里只是给未设样式的 slide 兜底），客户在后台改成 400px 无需动代码
     .pagebuilder-slide-wrapper {
         min-height: 300px;
     }

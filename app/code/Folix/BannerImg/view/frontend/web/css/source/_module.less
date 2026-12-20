@@ -66,6 +66,16 @@
             animation: folix-shimmer 1.4s linear infinite;
         }
 
+        // 后台把 Background Size 选成 Contain / Auto 时图不会铺满盒子，
+        // 露出的那一条留着扫光就成了永久骨架，所以这类帧去掉骨架——
+        // 原生 PageBuilder 的 contain 同样是露出页面底色，行为一致。
+        // fit 值由 BannerImgPlugin 从后台样式里读出来写进 class 与内联 style，
+        // 上面的 object-fit:cover 只是未设样式时的默认值。
+        img.folix-banner-img[class*='folix-banner-fit-'] {
+            background: none;
+            animation: none;
+        }
+
         // overlay（slide 文字内容）保持最上层，relative 不脱离文档流
         .pagebuilder-overlay {
             position: relative;
