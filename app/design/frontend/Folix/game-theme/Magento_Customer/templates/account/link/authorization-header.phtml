@@ -1,17 +1,19 @@
 <?php
 /**
- * 头部原位登录 CTA：与个人中心块（folix.header.customer）同用原生 customer
- * KO section 驱动可见性。登录走弹窗 AJAX、不整页刷新，初始游客态渲染出的
- * "Sign In" 是 cacheable 块、不会被移除，而个人中心块（_isScopePrivate）经
- * private_content 客户端注入 → 两者并存。改为始终输出、用 ko ifnot:
- * customer().firstname 客户端隐藏：customerData 一更新即消失，与个人中心互斥
- * （Sign Out 收在个人中心下拉里，此处不出现）。本块自带 customer 组件初始化，
- * 保证个人中心块（private，游客页里可能缺席）不在时 scope 依然存在。
+ * 双保险消除登录态双按钮（Sign In 与个人中心 welcome 并存）：
+ *  1) 服务端兜底：$block->isLoggedIn() 为真时整块不输出——登录态整页刷新
+ *     根本不会出现 "Sign In"，杜绝"烤进 HTML 后等 ko 才隐藏"的闪现窗口；
+ *     同时登录态下本块不输出，也就不会与 private 的 welcome 块重复注册
+ *     同名 customer 组件（两者按登录态互斥，任一时刻至多一个注册者）。
+ *  2) 客户端 ko：游客态渲染出 "Sign In"，弹窗 AJAX 登录（不整页刷新）后
+ *     customerData 更新，ko ifnot: customer().firstname 即时移除本按钮。
+ * 本块自带 customer 组件初始化，保证游客页 welcome 块缺席时 scope 依然存在。
  *
  * @var \Magento\Customer\Block\Account\AuthorizationLink $block
  * @var \Magento\Framework\Escaper $escaper
  */
 ?>
+<?php if (!$block->isLoggedIn()) : ?>
 <li class="link authorization-link folix-auth-link" data-label="<?= $escaper->escapeHtml(__('or')) ?>"
     data-bind="scope: 'customer'">
     <!-- ko ifnot: customer().firstname -->
@@ -36,3 +38,4 @@
     }
     </script>
 </li>
+<?php endif; ?>
