@@ -1,21 +1,38 @@
 <?php
 /**
- * 头部原位登录 CTA：未登录输出 Sign In（点击弹 Mageplaza popup）；
- * 登录态不输出（Sign Out 收进 folix.header.customer welcome 下拉菜单，
- * 避免 Sign Out 独立按钮出现在头部）。
+ * 头部原位登录 CTA：与个人中心块（folix.header.customer）同用原生 customer
+ * KO section 驱动可见性。登录走弹窗 AJAX、不整页刷新，初始游客态渲染出的
+ * "Sign In" 是 cacheable 块、不会被移除，而个人中心块（_isScopePrivate）经
+ * private_content 客户端注入 → 两者并存。改为始终输出、用 ko ifnot:
+ * customer().firstname 客户端隐藏：customerData 一更新即消失，与个人中心互斥
+ * （Sign Out 收在个人中心下拉里，此处不出现）。本块自带 customer 组件初始化，
+ * 保证个人中心块（private，游客页里可能缺席）不在时 scope 依然存在。
  *
  * @var \Magento\Customer\Block\Account\AuthorizationLink $block
  * @var \Magento\Framework\Escaper $escaper
  */
-if ($block->isLoggedIn()) {
-    return;
-}
 ?>
-<li class="link authorization-link folix-auth-link" data-label="<?= $escaper->escapeHtml(__('or')) ?>">
+<li class="link authorization-link folix-auth-link" data-label="<?= $escaper->escapeHtml(__('or')) ?>"
+    data-bind="scope: 'customer'">
+    <!-- ko ifnot: customer().firstname -->
     <a <?= /* @noEscape */ $block->getLinkAttributes() ?>>
         <svg class="folix-user-icon" width="18" height="18" viewBox="0 0 18 18">
             <path d="M9 9C11.21 9 13 7.21 13 5C13 2.79 11.21 1 9 1C6.79 1 5 2.79 5 5C5 7.21 6.79 9 9 9ZM9 11C6.33 11 1 12.34 1 15V17H17V15C17 12.34 11.67 11 9 11Z" fill="currentColor"/>
         </svg>
         <span><?= $escaper->escapeHtml(__('Sign In')) ?></span>
     </a>
+    <!-- /ko -->
+    <script type="text/x-magento-init">
+    {
+        "*": {
+            "Magento_Ui/js/core/app": {
+                "components": {
+                    "customer": {
+                        "component": "Magento_Customer/js/view/customer"
+                    }
+                }
+            }
+        }
+    }
+    </script>
 </li>

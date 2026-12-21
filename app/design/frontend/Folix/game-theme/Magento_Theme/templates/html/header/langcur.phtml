@@ -6,7 +6,8 @@
  * Language select（store 视图）+ Currency select（允许货币）+ Confirm。
  * Confirm 语义：
  *  - 仅语言变更 → 跳 store redirect（GET，SwitcherUrlProvider 签名 URL）
- *  - 仅货币变更 → POST directory/currency/switch
+ *  - 仅货币变更 → 走原生 data-post + mage/dataPost 提交 directory/currency/switch
+ *                  （form_key 由原生从服务端渲染的 input[name=form_key] 取，非 cookie）
  *  - 双变更 → 先跳语言，sessionStorage 标记目标货币，落地页自动补切
  *
  * 数据全部复用原生块（不造轮子）：
@@ -49,7 +50,6 @@ $currencyName = static function (string $code) use ($currencies): string {
 };
 
 $jsConfig = [
-    'currencySwitchUrl' => $currencySwitcher ? $currencySwitcher->getSwitchUrl() : '',
     'currentStoreCode' => $currentStoreCode,
     'currentCurrency' => $currentCurrencyCode,
 ];
@@ -88,6 +88,7 @@ $jsConfig = [
             <select id="folix-langcur-currency-select" class="folix-langcur-currency-select">
                 <?php foreach ($currencies as $code => $name) : ?>
                     <option value="<?= $block->escapeHtmlAttr($code) ?>"
+                            data-post='<?= /* @noEscape */ $currencySwitcher->getSwitchCurrencyPostData($code) ?>'
                         <?= $code === $currentCurrencyCode ? 'selected="selected"' : '' ?>>
                         <?= $block->escapeHtml($currencyName($code)) ?>
                     </option>
