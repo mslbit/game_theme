@@ -632,7 +632,14 @@
 
         // 桌面：minicart 收紧 padding
         .header.content .minicart-wrapper .action.showcart {
-            padding: 8px 14px;
+            padding: 5px 10px;
+            gap: 6px;
+
+            // 购物车图标（Luma 原生 ::before icon-cart，默认 22px）调小，整块不再显得大
+            &::before {
+                font-size: 18px;
+                line-height: 20px;
+            }
         }
     }
 }
@@ -752,6 +759,21 @@
             border-radius: @folix-radius-md;
             color: @folix-text-primary;
             font-size: 13px;
+            // 原生 <select> 弹层：声明深色方案，去掉系统浅蓝底/白字；
+            // 选中项用品牌金替代系统蓝（保留原生 select 与 data-post 机制，只换皮肤）。
+            color-scheme: dark;
+
+            option {
+                background: @folix-bg-card;
+                color: @folix-text-primary;
+                padding: 10px 12px;
+
+                &:checked,
+                &:hover {
+                    background: @folix-secondary;
+                    color: #0A1628;
+                }
+            }
         }
     }
 
@@ -782,16 +804,19 @@
         }
 
         .modal-inner-wrap {
-            width: 100%;
-            max-width: 100%;
-            margin: 0;
+            // 用户要求：移动端货币/语言弹窗不再整屏，改为居中 60vh 面板
+            width: 92%;
+            max-width: 420px;
+            margin: 0 auto;
             left: 0;
             right: 0;
-            top: 0;
-            height: auto;
-            min-height: 100vh;          // 至少铺满整屏深色，杜绝下方白底
-            border-radius: 0;
-            box-shadow: none;
+            top: 20vh;
+            height: 60vh;
+            min-height: 60vh;
+            max-height: 60vh;
+            overflow-y: auto;
+            border-radius: @folix-radius-lg;
+            box-shadow: @folix-shadow-lg;
         }
 
         .modal-header {

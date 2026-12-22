@@ -71,6 +71,17 @@ $mobInitial = mb_substr($mobName ?: '?', 0, 1);
 }
 </script>
 <?php else:?>
-    <!-- 游客登录入口不再由本模板输出：原生 header.links 经 theme.js 克隆进 #store.links 已
-         提供 Sign In / Create an Account，此处再输出一份会重复；样式见 _mobile-account.less -->
+<?php /** 游客：登录/注册卡片（单一来源，样式复用 .mob-link，见 _mobile-account.less）不再靠 theme.js 克隆 header.links */ ?>
+<div class="folix-moblie-customer-welcome">
+    <div class="customer-menu-moblie">
+        <div class="user-menu">
+            <a class="mob-link link-signin" href="<?= $escaper->escapeUrl($block->getUrl('customer/account/login')) ?>">
+                <span><?= $escaper->escapeHtml(__('Sign In')) ?></span>
+            </a>
+            <a class="mob-link link-register" href="<?= $escaper->escapeUrl($block->getUrl('customer/account/create')) ?>">
+                <span><?= $escaper->escapeHtml(__('Create an Account')) ?></span>
+            </a>
+        </div>
+    </div>
+</div>
 <?php endif;?>

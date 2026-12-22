@@ -33,6 +33,11 @@
 <referenceBlock name="store.settings" remove="true" />
 <referenceBlock name="store_language" remove="true" />
 <referenceBlock name="currency" remove="true" />
+<!-- 移除原生 greet welcome 块（Magento\Theme\Block\Html\Header name="header" show_part=welcome，
+     输出 "Welcome, 全名!"）：与主题 customer.phtml 的 "Hi, 名" 下拉重复（同一用户两种问候语并存）。
+     游客登录/注册入口仍由 header.links 里的 authorization-link + register-link 提供，不受影响。
+     注意：remove 的是块 name="header"，不是 UL 容器 header.links（后者必须保留）。 -->
+<referenceBlock name="header" remove="true" />
 
 <!-- 语言/货币组合切换（gamebar "EN | HKD" 触发+弹窗，langcurModal）直接声明进
      原生 header.panel；数据复用原生 Switcher(store 视图)/Currency(货币+切换 data-post) 块。 -->

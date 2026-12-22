@@ -145,6 +145,8 @@
         a.mob-link.link-coupon::before   { content: '\f145'; }   // ticket
         a.mob-link.link-orders::before   { content: '\f466'; }   // box（字体无 \f49d，实测豆腐块）
         a.mob-link.link-wishlist::before { content: '\f004'; }   // heart
+        a.mob-link.link-signin::before   { content: '\f007'; }   // user（游客 Sign In）
+        a.mob-link.link-register::before { content: '\f234'; }   // user-plus（游客 Create an Account）
 
         .divider {
             height: 1px;
@@ -198,89 +200,8 @@
             }
         }
     }
-    //  游客登录入口：本主题自定义 folix-moblie-not-login 已移除，改由原生
-    //  header.links（theme.js 克隆进 #store.links）承载，统一成 gamebar 式圆角卡片行。
-    .section-item-content .header.links {
-        list-style: none;
-        margin: 0;
-        padding: 12px;
-
-        > li {
-            list-style: none;
-            margin: 0 0 10px;
-            border: 0;
-
-            // 去掉 Luma 给 li[data-label] 加的 "or" 分隔伪元素（竖排下会多出一行）
-            &::before,
-            &::after { content: none; }
-
-            &:last-child { margin-bottom: 0; }
-
-            // 游客态 welcome 是 KO 克隆未绑定的空壳，不占位
-            &.greet { display: none; }
-
-            > a {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                padding: 14px 16px;
-                // 浮起卡片：背景比抽屉亮 + 柔和阴影，与登录态一致
-                border: 1px solid rgba(255, 255, 255, 0.08);
-                border-radius: @folix-radius-lg;
-                background: #2A3A52;
-                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
-                color: @folix-text-primary;
-                font-size: 15px;
-                font-weight: 600;
-                text-decoration: none;
-                text-align: left;
-
-                // 右侧 chevron（对齐登录态 .mob-link 的 \f054）
-                &::after {
-                    content: '\f054';
-                    font-family: 'Font Awesome 6 Free';
-                    font-weight: 900;
-                    font-style: normal;
-                    font-size: 12px;
-                    margin-left: auto;
-                    color: @folix-text-muted;
-                    transition: all @folix-transition-fast ease;
-                }
-
-                &:hover,
-                &:active {
-                    background: #324259;
-                    border-color: rgba(255, 215, 0, 0.55);
-                    color: @folix-text-primary;
-
-                    &::after {
-                        color: @folix-secondary;
-                    }
-                }
-            }
-
-            // Sign In 的左侧图标由原生 authorization-link 的 SVG(.folix-user-icon) 提供，
-            // 这里只把它对齐成与 .mob-link ::before 一致的宽度/颜色，不再叠 FA6 图标。
-            &.authorization-link > a .folix-user-icon {
-                width: 20px;
-                flex-shrink: 0;
-                color: @folix-secondary;
-            }
-
-            // Create an Account（无原生图标的 li）补左侧 FA6 user-plus 图标，与登录态卡片一致。
-            &:not(.authorization-link):not(.greet) > a::before {
-                content: '\f234';
-                font-family: 'Font Awesome 6 Free';
-                font-weight: 900;
-                font-style: normal;
-                font-size: 15px;
-                width: 20px;
-                flex-shrink: 0;
-                text-align: center;
-                color: @folix-secondary;
-            }
-        }
-    }
+    //  游客登录入口现由 mobile-account-container 单一模板输出 .mob-link 卡片
+    //  （link-signin / link-register，图标见上），不再依赖 theme.js 克隆 header.links。
 }
 
 & when (@media-target = 'desktop'), (@media-target = 'all') {

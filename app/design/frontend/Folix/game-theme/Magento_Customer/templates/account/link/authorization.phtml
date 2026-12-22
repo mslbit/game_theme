@@ -10,7 +10,9 @@ if ($block->isLoggedIn()) {
     $dataPostParam = sprintf(" data-post='%s'", $block->getPostParams());
 }
 ?>
-<li class="link authorization-link folix-auth-link" data-label="<?= $escaper->escapeHtml(__('or')) ?>">
+<?php if (!$block->isLoggedIn()): ?>
+<li class="link authorization-link folix-auth-link" data-label="<?= $escaper->escapeHtml(__('or')) ?>" data-bind="scope: 'customer'">
+    <!-- ko ifnot: customer().firstname -->
     <a <?= /* @noEscape */ $block->getLinkAttributes() ?>
        <?= /* @noEscape */ $dataPostParam ?>>
         <svg class="folix-user-icon" width="18" height="18" viewBox="0 0 18 18">
@@ -18,4 +20,6 @@ if ($block->isLoggedIn()) {
         </svg>
         <span><?= $escaper->escapeHtml($block->getLabel()) ?></span>
     </a>
+    <!-- /ko -->
 </li>
+<?php endif; ?>

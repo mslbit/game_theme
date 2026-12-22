@@ -8,55 +8,57 @@
  * @var Magento\Customer\Block\Account\Customer $block
  */
 ?>
-<?php if ($block->customerLoggedIn()) : ?>
-    <?php
-    /** 服务端名字兜底：KO/customerData 失效时“Hi,”不再空转（同 mobile-account-container.phtml 模式） */
+<?php
+/** 始终渲染本 li（游客态靠 KO 隐藏），使登录态在弹窗 AJAX 登录后能实时出现、无需整页刷新；
+ *  服务端 data-logged 供 theme.js 判定是否克隆原生 header.links 进移动抽屉。 */
+$folixLoggedIn = $block->customerLoggedIn();
+$hdrName = '';
+if ($folixLoggedIn) {
     $hdrCustomer = \Magento\Framework\App\ObjectManager::getInstance()
         ->get(\Magento\Customer\Model\Session::class)->getCustomer();
     $hdrName = $hdrCustomer->getFirstname() ?: $hdrCustomer->getName();
-    ?>
-    <li class="customer-welcome">
-        <span class="customer-name"
-              role="link"
-              tabindex="0"
-              data-mage-init='{"dropdown":{}}'
-              data-toggle="dropdown"
-              data-trigger-keypress-button="true"
-              data-bind="scope: 'customer'">
-            <button type="button"
-                    class="action switch"
-                    tabindex="-1"
-                    data-action="customer-menu-toggle">
-                <svg class="folix-user-icon" width="18" height="18" viewBox="0 0 18 18">
-                    <path d="M9 9C11.21 9 13 7.21 13 5C13 2.79 11.21 1 9 1C6.79 1 5 2.79 5 5C5 7.21 6.79 9 9 9ZM9 11C6.33 11 1 12.34 1 15V17H17V15C17 12.34 11.67 11 9 11Z" fill="currentColor"/>
-                </svg>
-                <!-- ko if: customer().firstname -->
-                <span class="folix-greeting">Hi, <span data-bind="text: customer().firstname"><?= $escaper->escapeHtml($hdrName) ?></span></span>
-                <!-- /ko -->
-            </button>
-        </span>
-        <script type="text/x-magento-init">
-        {
-            "*": {
-                "Magento_Ui/js/core/app": {
-                    "components": {
-                        "customer": {
-                            "component": "Magento_Customer/js/view/customer"
-                        }
+}
+?>
+<li class="customer-welcome" data-logged="<?= $folixLoggedIn ? 1 : 0 ?>" data-bind="scope: 'customer'">
+    <script type="text/x-magento-init">
+    {
+        "*": {
+            "Magento_Ui/js/core/app": {
+                "components": {
+                    "customer": {
+                        "component": "Magento_Customer/js/view/customer"
                     }
                 }
             }
         }
-        </script>
-        <?php if ($block->getChildHtml()) :?>
-            <!-- 菜单项必须包 ul：HTML 解析规范中 li 开标签会隐式闭合
-                 list item scope 内的开放 li（div 不终止 scope），裸 li 会被
-                 解析器拆到 .customer-welcome 外（ul 开标签不触发闭合） -->
-            <div class="customer-menu" data-target="dropdown">
-                <ul class="customer-menu-links">
-                    <?= $block->getChildHtml() ?>
-                </ul>
-            </div>
-        <?php endif; ?>
-    </li>
-<?php endif; ?>
+    }
+    </script>
+    <!-- ko if: customer().firstname -->
+    <span class="customer-name"
+          role="link"
+          tabindex="0"
+          data-mage-init='{"dropdown":{}}'
+          data-toggle="dropdown"
+          data-trigger-keypress-button="true">
+        <button type="button"
+                class="action switch"
+                tabindex="-1"
+                data-action="customer-menu-toggle">
+            <svg class="folix-user-icon" width="18" height="18" viewBox="0 0 18 18">
+                <path d="M9 9C11.21 9 13 7.21 13 5C13 2.79 11.21 1 9 1C6.79 1 5 2.79 5 5C5 7.21 6.79 9 9 9ZM9 11C6.33 11 1 12.34 1 15V17H17V15C17 12.34 11.67 11 9 11Z" fill="currentColor"/>
+            </svg>
+            <span class="folix-greeting">Hi, <span data-bind="text: customer().firstname"><?= $escaper->escapeHtml($hdrName) ?></span></span>
+        </button>
+    </span>
+    <?php if ($block->getChildHtml()) :?>
+        <!-- 菜单项必须包 ul：HTML 解析规范中 li 开标签会隐式闭合
+             list item scope 内的开放 li（div 不终止 scope），裸 li 会被
+             解析器拆到 .customer-welcome 外（ul 开标签不触发闭合） -->
+        <div class="customer-menu" data-target="dropdown">
+            <ul class="customer-menu-links">
+                <?= $block->getChildHtml() ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+    <!-- /ko -->
+</li>
