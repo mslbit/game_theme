@@ -219,4 +219,28 @@
     textarea {
         font-size: 16px !important;
     }
+
+    // Minicart 移动端：Qty 行（label + 输入框 + Update）强制同一行，
+    // 避免 Update 按钮太宽被挤到下一行（Update 已去掉全局 button 的 min-width:44px）。
+    .block-minicart .details-qty.qty {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+    .block-minicart .details-qty.qty > .label {
+        display: inline-block;
+        margin: 0;
+        white-space: nowrap;
+    }
+    .block-minicart .item-qty {
+        width: 54px;
+        flex: 0 0 auto;
+    }
+    .block-minicart .update-cart-item {
+        padding: 6px 12px;
+        min-width: 0;
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
 }
