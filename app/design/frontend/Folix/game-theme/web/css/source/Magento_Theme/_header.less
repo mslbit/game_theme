@@ -371,8 +371,11 @@
                 display: none;
             }
 
-            // 登录态：Sign Out 已在 welcome 下拉内，隐藏 header.links 里重复的 authorization-link
-            &:has(> .customer-welcome) > .authorization-link {
+            // 登录态：Sign Out 已在 welcome 下拉内，隐藏 header.links 里重复的 authorization-link。
+            // 必须限定 data-logged="1"：customer.phtml 现在始终渲染 <li class="customer-welcome">
+            // （游客态只是 ko 隐藏内容、节点仍在 DOM），否则 :has(> .customer-welcome) 对游客也成立，
+            // 会把游客的 Sign In 一起隐藏掉。
+            &:has(> .customer-welcome[data-logged="1"]) > .authorization-link {
                 display: none;
             }
 
