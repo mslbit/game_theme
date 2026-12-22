@@ -17,12 +17,14 @@
 
         .column.main {
             .form.contact {
+                box-sizing: border-box; // 原生移动端 .form.contact{width:100%} 且继承 content-box，padding 会加在宽度外导致横向溢出
                 background: @folix-bg-card;
                 border: 1px solid @folix-border;
                 border-radius: @folix-radius-lg;
                 padding: 32px;
                 box-shadow: @folix-shadow-xl;
                 max-width: 800px;
+                width: 100%;
                 margin: 0 auto;
 
                 .fieldset {

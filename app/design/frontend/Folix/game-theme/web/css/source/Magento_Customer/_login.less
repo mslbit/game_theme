@@ -252,3 +252,128 @@
         }
     }
 }
+
+//
+//  登录/注册弹窗（modalClass=popup-authentication，见 model/authentication-popup.js）
+//  原生 .modal-inner-wrap 是白底，叠加主题全局浅色文字（@primary__color=#FFF）
+//  → 白底白字不可见。此处按 .folix-langcur-modal 同款深色面板统一，保证对比度。
+//  顶层选择器（modal 渲染于 body 层 modals-wrapper，不能嵌在页面容器内）。
+//  _____________________________________________
+
+.popup-authentication {
+    .modal-inner-wrap {
+        background: @folix-bg-card;
+        box-shadow: @folix-shadow-lg;
+    }
+
+    .modal-header {
+        border-bottom: 1px solid @folix-border;
+
+        .modal-title {
+            color: @folix-text-primary;
+        }
+
+        .action-close::before {
+            color: @folix-text-secondary;
+        }
+    }
+
+    .modal-content {
+        background: @folix-bg-card;
+        color: @folix-text-primary;
+    }
+
+    .block-authentication {
+        .block-title strong,
+        .block-title span {
+            color: @folix-text-primary;
+        }
+    }
+
+    label {
+        color: @folix-text-secondary;
+    }
+
+    .form .control .input-text,
+    .form .control input {
+        background: @folix-bg-light;
+        border: 1px solid @folix-border;
+        border-radius: @folix-radius-md;
+        color: @folix-text-primary;
+
+        &::placeholder {
+            color: @folix-text-muted;
+        }
+
+        &:focus {
+            border-color: @folix-border-gold;
+            outline: none;
+        }
+    }
+
+    .action.forgotten {
+        color: @folix-text-secondary;
+
+        &:hover {
+            color: @folix-secondary;
+        }
+    }
+
+    // 登录主按钮：金色实心
+    .action.login.primary {
+        background: @folix-btn-primary-bg;
+        border: 0;
+        color: @folix-btn-primary-text;
+        font-weight: 700;
+    }
+
+    // 注册按钮：金色描边（次级）
+    .action-register.primary {
+        background: transparent;
+        border: 1px solid @folix-secondary;
+        color: @folix-secondary;
+
+        &:hover {
+            background: @folix-secondary;
+            color: @folix-btn-primary-text;
+        }
+    }
+}
+
+//
+//  移动端登录弹窗露白修复（顶层，弹窗渲染于 body 层 modals-wrapper）
+//  原生 authentication-popup.js 用 responsive:true，窄屏会被转成 .modal-slide；
+//  Luma _modals_extend.less 的 .modal-popup.modal-slide .modal-inner-wrap[class]（0,4,0）
+//  把外壳设成近白(@modal-slide-mobile__background-color)，盖过上面 .popup-authentication
+//  .modal-inner-wrap（0,2,0）的深色 → 弹窗上下露白、看着像“高度过高”。
+//  用同带 [class] 的 0,5,0 选择器强制深色铺满，与 .folix-langcur-modal 同款整宽深色面板。
+//  _____________________________________________
+
+.media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__m) {
+    .modal-popup.modal-slide.popup-authentication {
+        background: transparent;
+        // 原生 .lib-modal-slide() 给容器 left:@modal-slide__first__indent-left(44px)，
+        // 整块面板右移、左侧漏出一条。归零让弹窗整宽铺满（inner-wrap 为 position:static，
+        // 必须设在容器上才有效）。
+        left: 0;
+
+        .modal-inner-wrap[class],
+        .modal-inner-wrap {
+            background: @folix-bg-card;
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: auto;
+            min-height: 100vh;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .modal-header {
+            background: transparent;
+        }
+    }
+}

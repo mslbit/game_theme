@@ -1,18 +1,15 @@
 //
 //  Folix Game Theme - Header
-//  2026-12-10 头部改造（参考 gamebar.gg）：Top Bar 删除，改为深色一体
-//  主条 + 菜单条；移动端两行式（行1 汉堡+logo+语言+minicart，行2 搜索），
-//  登录入口在抽屉 ACCOUNT tab（Mageplaza popup 拦截 header.links 链接）。
+//  2026-12-22 头部两行骨架（基于原生，对标 gamebar.gg）：复用原生块，仅 CSS 换皮。
+//  不再自建 folix.header.nav / folix.header.auth / row-break，也不再 CSS 隐藏原生容器。
 //
-//  DOM 编排（default.xml move 链）：
-//    folix-nav-container > logo, .block-search, .switcher,
-//      .folix-header-auth, .folix-row-break, .sections.nav-sections, minicart
-//  桌面排布（flex-wrap）：
-//    行 1 = logo + 搜索(flex-grow) + 语言 + 登录 CTA
-//    行 2 = 菜单条(sections：菜单靠左) + minicart(靠右)
-//  移动排布：
-//    行 1 = 汉堡(sections title) + logo + 语言 + minicart
-//    行 2 = 搜索独占一行；登录 CTA 隐藏（ACCOUNT tab 承载）
+//  DOM 编排（default.xml）：
+//    行 1  .panel.header(topbar) = .logo, .block-search, .folix-langcur, .header.links(登录)
+//      （仅 logo / top.search move 进 panel；header.links 原生在位）
+//    行 2  .header.content = .minicart-wrapper（原生位置，不再 move）
+//    菜单条  page.top 的 .nav-sections（catalog.topnav），样式见 _navigation.less
+//  桌面 flex order：logo(1) 搜索(2) langcur(3) 登录(4)
+//  移动：行 1 = 汉堡(nav-toggle) + logo + 语言胶囊；登录/搜索隐藏（抽屉承载），行 2 = 购物车
 //
 // ============================================================================
 
@@ -29,17 +26,25 @@
     z-index: 99;
 }
 
-.header.content {
+//  原生 header.panel（topbar）= 行 1：logo / 搜索 / 语言货币 / 登录(header.links) flex 一行。
+//  header-wrapper(.header.content) = 行 2：minicart（不再 move 空，保持原生）。
+//  theme.js 靠 $('.panel.header > .header.links').clone() 把登录灌进移动抽屉，
+//  header.links 必须留在 .panel.header 直接子级（布局已保证）。
+.panel.wrapper {
     padding: 10px 20px;
+}
 
-    .folix-nav-container {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        width: 100%;
-        position: relative;
-        row-gap: 10px;
-        column-gap: 14px;
+.panel.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    // 移动端 Luma 的 box-sizing:border-box 容器规则只在桌面(min-width)生效，
+    // 这里 width:100% + 左右 padding 在 content-box 下会横向溢出(scrollW 418>390)。
+    box-sizing: border-box;
+    position: relative;
+    row-gap: 10px;
+    column-gap: 14px;
 
         // 行 1 左：Logo
         .logo {
@@ -48,7 +53,11 @@
             margin: 0;
 
             img {
-                max-height: 44px;
+                // 高度主导 + 宽度自适应：覆盖模板写死的 width="170" 呈现属性，
+                // 否则固定宽 170 与本限高冲突会把 logo 纵向压扁变形
+                height: 44px;
+                width: auto;
+                max-width: 100%;
             }
         }
 
@@ -137,7 +146,9 @@
                         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
                         &::before {
-                            content: '\1F50D';
+                            content: '\f002';
+                            font-family: 'Font Awesome 6 Free';
+                            font-weight: 900;
                             font-size: 18px;
                             position: relative;
                             z-index: 1;
@@ -332,16 +343,38 @@
             }
         }
 
-        // 行 1 右：登录 CTA / 已登录头像下拉（移动端隐藏，ACCOUNT tab 承载登录）
-        // 注意：authorization.phtml 直接输出 <li class="link authorization-link">，
-        // 没有 ul.header.links 包裹——样式直接挂 .folix-header-auth 下的直接子 li。
-        // 注意必须用 > li：登录态 welcome 下拉的菜单 li 嵌套在 .customer-menu 内，
-        // 不能继承平铺按钮样式（否则菜单项全变成金色胶囊按钮）。
-        .folix-header-auth {
+        // 行 1 右：登录 CTA / 已登录头像下拉（原生 header.links，移动端隐藏，ACCOUNT tab 承载）
+        // header.links 是 ul，直接子 li：welcome(.greet) / authorization-link(Sign In/Out) /
+        // register(Create an Account) / customer-welcome(登录态下拉)。
+        // 用 > li 限定直接子级：welcome 下拉的菜单 li 嵌套在 .customer-menu 内，
+        // 不能继承平铺按钮样式（否则菜单项全变金色胶囊）。
+        > .header.links {
             order: 4;
             flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
             margin: 0;
             padding: 0;
+            list-style: none;
+
+            // 去掉 Luma "or" 分隔（li[data-label] 伪元素，特异性高于主题默认，需 !important）
+            > li::after {
+                content: none !important;
+            }
+
+            // gamebar 单按钮形态：游客只留 Sign In（popup 内含注册/登录切换），
+            // 隐藏 welcome 文案与原生独立"Create an Account"链接（该 li 无 class，用 :has 命中 create 链接）
+            > .greet,
+            > .register,
+            > li:has(> a[href*="account/create"]) {
+                display: none;
+            }
+
+            // 登录态：Sign Out 已在 welcome 下拉内，隐藏 header.links 里重复的 authorization-link
+            &:has(> .customer-welcome) > .authorization-link {
+                display: none;
+            }
 
             > li {
                 list-style: none;
@@ -501,37 +534,31 @@
             }
         }
 
-        // 换行符：flex-basis 100% 强制其后元素换行（height 0 不可见，
-        // row-gap 产生的上下间隙合计 20px，即菜单条与主条的间距）
-        .folix-row-break {
-            order: 5;
-            flex: 1 1 100%;
-            height: 0;
-            padding: 0;
-            margin: 0;
-        }
+        // （minicart / 菜单条不再在 panel 内：minicart 在 .header.content 行 2，
+        //  主菜单在 page.top 的 .nav-sections，样式见 _navigation.less）
+}
 
-        // 行 2 左：菜单条（桌面，菜单+账户链接）；移动端 = 抽屉 tabs（保持现状）
-        .sections.nav-sections {
-            order: 6;
-            flex: 1 1 auto;
+//  行 2：header-wrapper(.header.content) —— 主菜单(nav-sections) 左 + 购物车(minicart) 右
+//  （logo/搜索已 move 进 topbar；navigation.sections 已 move 进本容器、minicart 前）
+// 用 .page-header 前缀提高特异性（0,3,0），盖过 Luma 桌面媒体查询里的
+// .header.content { padding: 30px 20px 0 }（0,2,0），按用户要求重置为 0。
+.page-header .header.content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0;
 
-            // 桌面隐藏 tab 标题（Menu/Account 字样）与账户链接（主条 CTA 已覆盖）
-            .section-item-title {
-                display: none;
-            }
+    .sections.nav-sections {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
 
-            .section-item-content .header.links {
-                display: none;
-            }
-        }
-
-        // 行 2 右（桌面）/行 1 右（移动）：minicart
-        .minicart-wrapper {
-            order: 7;
-            flex-shrink: 0;
-            position: relative;
-            margin-left: auto;
+    .minicart-wrapper {
+        flex-shrink: 0;
+        position: relative;
 
             .product-image-container {
                 display: inline-block;
@@ -588,7 +615,6 @@
                 }
             }
         }
-    }
 }
 
 //
@@ -600,13 +626,13 @@
         -webkit-backdrop-filter: blur(10px);
         backdrop-filter: blur(10px);
 
-        .header.content {
+        .panel.wrapper {
             padding: 10px 24px;
+        }
 
-            // 桌面：minicart 收紧 padding（行 2 右侧）
-            .folix-nav-container .minicart-wrapper .action.showcart {
-                padding: 8px 14px;
-            }
+        // 桌面：minicart 收紧 padding
+        .header.content .minicart-wrapper .action.showcart {
+            padding: 8px 14px;
         }
     }
 }
@@ -620,70 +646,60 @@
         position: relative;
     }
 
-    .header.content {
+    .panel.wrapper {
         padding: 8px 14px;
+    }
 
-        .folix-nav-container {
-            row-gap: 8px;
-            column-gap: 10px;
+    .panel.header {
+        row-gap: 8px;
+        column-gap: 10px;
 
-            // 行 1：汉堡(sections title) + logo + 语言 + minicart
-            .logo {
-                order: 1;
+        // 行 1：汉堡(nav-toggle) + logo + 语言胶囊（登录/搜索移动端隐藏，抽屉承载）
+        .logo {
+            order: 1;
 
-                img {
-                    max-height: 38px;
-                }
+            img {
+                height: 38px;
+                width: auto;
+                max-width: 100%;
             }
+        }
 
-            .sections.nav-sections {
-                order: 2;
-                flex: 0 0 auto;
+        .folix-langcur {
+            order: 3;
+            // 显式靠右：把胶囊顶到行 1 右边缘（之前无撑开项，紧跟 logo 显得偏左）
+            margin-left: auto;
 
-                // 恢复汉堡/ACCOUNT 切换钮显示（移动端抽屉触发）
-                .section-item-title {
-                    display: block;
-                }
-
-                // 抽屉面板内的账户链接保持显示（覆盖桌面隐藏）
-                .section-item-content .header.links {
-                    display: flex;
-                }
+            .folix-langcur-trigger {
+                padding: 5px 10px;
+                font-size: 12px;
             }
+        }
 
-            .folix-langcur {
-                order: 3;
+        // 搜索——移动端暂整体隐藏（样式未定稿，用户要求先收起；桌面不受影响）
+        .block-search {
+            display: none;
+        }
 
-                .folix-langcur-trigger {
-                    padding: 5px 10px;
-                    font-size: 12px;
-                }
-            }
+        // 登录 CTA 移动端隐藏（抽屉 ACCOUNT tab 承载）
+        > .header.links {
+            display: none;
+        }
+    }
 
-            .minicart-wrapper {
-                order: 4;
+    // 行 2（移动端）：header.content 购物车（同样 .page-header 作前缀提高特异性）
+    .page-header .header.content {
+        padding: 6px 14px;
+        // 显式定位：抽屉(nav-sections)在移动端是 fixed 移出流，本行只剩购物车，
+        // 靠右对齐，避免之前 space-between 下单元素落点不确定（实测居中）的问题。
+        justify-content: flex-end;
 
-                .action.showcart {
-                    padding: 6px;
-                }
-            }
+        .minicart-wrapper {
+            margin-left: auto;
+        }
 
-            // 行 2：搜索独占一行
-            .block-search {
-                order: 5;
-                flex: 1 1 100%;
-                min-width: 0;
-            }
-
-            // 登录 CTA 移动端隐藏（抽屉 ACCOUNT tab 承载）
-            .folix-header-auth {
-                display: none;
-            }
-
-            // 换行符移动端不需要（搜索 100% 自行换行）
-            .folix-row-break {
-                display: none;
-            }
+        .minicart-wrapper .action.showcart {
+            padding: 6px;
         }
     }
 }
@@ -749,6 +765,59 @@
 
         &:hover {
             opacity: .9;
+        }
+    }
+}
+
+//  移动端（≤@screen__m）：货币/语言切换弹窗改为整宽深色面板
+//  修掉桌面固定 400px 导致的右侧偏移（页面从左漏出一条）与内容下方的整块白底；
+//  同时加大点击区、字号提到 16px 防 iOS 聚焦自动放大。
+//  _____________________________________________
+
+.media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__m) {
+    .folix-langcur-modal {
+        // 原生 popup 容器在窄屏会撑满视口，去掉其白底，改由 inner-wrap 铺深色
+        &.modal-popup {
+            background: transparent;
+        }
+
+        .modal-inner-wrap {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: auto;
+            min-height: 100vh;          // 至少铺满整屏深色，杜绝下方白底
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .modal-header {
+            padding: 18px 20px 10px;
+        }
+
+        .modal-content {
+            padding: 4px 20px calc(24px + env(safe-area-inset-bottom));
+        }
+
+        .folix-langcur-field {
+            margin-bottom: 18px;
+
+            label {
+                font-size: 14px;
+            }
+
+            select {
+                height: 48px;
+                font-size: 16px;        // ≥16px 防 iOS 聚焦时页面自动放大
+            }
+        }
+
+        .folix-langcur-confirm {
+            height: 48px;
+            font-size: 15px;
         }
     }
 }

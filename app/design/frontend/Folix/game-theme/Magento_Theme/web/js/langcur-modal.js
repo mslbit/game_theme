@@ -21,7 +21,10 @@ define([
 
         modalElement.modal({
             type: 'popup',
-            responsive: true,
+            // 关闭 responsive：否则 Magento 在窄屏给弹窗加 .modal-slide，
+            // 原生 slide 规则（.modal-inner-wrap[class] 浅底 + 44px 左侧缩进）
+            // 特异性高于本主题弹窗样式，导致移动端白底抽屉 + 偏移；统一走 popup，样式可控
+            responsive: false,
             innerScroll: false,
             modalClass: 'folix-langcur-modal',
             title: $.mage.__('Change the language / currency'),

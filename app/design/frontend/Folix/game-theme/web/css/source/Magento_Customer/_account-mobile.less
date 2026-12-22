@@ -18,6 +18,18 @@
     .account .columns {
         border-radius: 12px;
         margin-bottom: 20px;
+        // 移动端 DOM 顺序是 [main][sidebar]，侧栏账户导航会掉到内容底部。
+        // 用 flex 换行 + order 把 sidebar 提到顶部，让 "MY ACCOUNT" 下拉在标题上方正常工作。
+        flex-wrap: wrap;
+
+        .sidebar.sidebar-main {
+            order: -1;
+            width: 100%;
+        }
+
+        .column.main {
+            width: 100%;
+        }
     }
 
     // 主内容区
@@ -45,30 +57,53 @@
         border-bottom: 1px solid @folix-border;
 
         .block-collapsible-nav {
+            // 原生移动端为 position:absolute; top:-21px（浮顶设计），会压住下方页面标题；
+            // 改回正常文档流，标题不再被遮。原生下拉展开机制（.content 显隐）不受影响。
+            position: relative;
+            top: 0;
+            width: auto;
+            z-index: auto;
+
             .title {
-                font-size: 16px;
+                font-size: 14px;
                 margin-bottom: 12px;
-                padding-bottom: 8px;
-                // 深色主题适配：折叠条按钮加稍亮背景 + 圆角，使其在深色 sidebar 上更突出
+                padding: 12px 14px;
+                // 折叠条：深色卡片底 + 亮色文字（原 muted 灰在深底上几乎不可读）+ 金色 chevron
                 background: @folix-bg-card;
-                border-radius: @folix-radius-sm @folix-radius-sm 0 0;
+                border: 1px solid @folix-border;
+                border-radius: @folix-radius-lg;
+                cursor: pointer;
+
+                strong {
+                    display: flex;
+                    align-items: center;
+                    color: @folix-text-primary;
+                    font-weight: 700;
+                    letter-spacing: 0.04em;
+
+                    &::after {
+                        content: '\f078';
+                        font-family: 'Font Awesome 6 Free';
+                        font-weight: 900;
+                        font-style: normal;
+                        font-size: 12px;
+                        margin-left: auto;
+                        color: @folix-secondary;
+                    }
+                }
             }
 
             .nav.items {
                 .nav.item {
-                    margin-bottom: 4px;
+                    margin-bottom: 8px;
 
                     a {
-                        padding: 10px 12px;
+                        padding: 12px 14px;
                         font-size: 14px;
 
                         &:hover {
-                            padding-left: 16px;
+                            padding-left: 14px;
                         }
-                    }
-
-                    &.current {
-                        border-left-width: 2px;
                     }
                 }
             }

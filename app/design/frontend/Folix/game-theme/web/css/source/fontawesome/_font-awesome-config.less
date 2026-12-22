@@ -50,9 +50,13 @@
 
 //
 //  .fa 基类（模板输出 `fa fa-discord`，保留 FA 核心的最小关键规则）
+//  同时绑定 `.fas` / `.fa-solid`：404 页等 CMS 内容用 FA5/6 前缀 `fas`，
+//  若只定义 `.fa` 则 `fas` 拿不到字体家族 → 图标渲染成豆腐块。
 //  _____________________________________________
 
-.fa {
+.fa,
+.fas,
+.fa-solid {
     font-family: 'Font Awesome 6 Free';
     font-weight: 900;
     font-style: normal;
@@ -76,4 +80,29 @@
     &::before {
         content: "\f392";
     }
+}
+
+//
+//  404 错误页装饰/按钮图标映射（solid 900，码表出处 fontawesome/_variables.less）
+//  home \f015 / gamepad \f11b / trophy \f091 / bullseye \f140 / khanda \f66d
+//  _____________________________________________
+
+.fa-home::before {
+    content: "\f015";
+}
+
+.fa-gamepad::before {
+    content: "\f11b";
+}
+
+.fa-trophy::before {
+    content: "\f091";
+}
+
+.fa-bullseye::before {
+    content: "\f140";
+}
+
+.fa-khanda::before {
+    content: "\f66d";
 }

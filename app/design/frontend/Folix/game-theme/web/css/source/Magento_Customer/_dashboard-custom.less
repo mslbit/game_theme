@@ -124,4 +124,151 @@
               background: @folix-opacity-dark-20;
          }
     }
+
+    //
+    //  6. Welcome Card（欢迎卡，对标 gamebar.gg：首字母头像 + 邮箱 + 账户设置）
+    //  _____________________________________________
+
+    .folix-welcome-card {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        background: linear-gradient(135deg, @folix-opacity-gold-10 0%, @folix-opacity-dark-20 100%);
+        border: 1px solid @folix-border;
+        border-radius: @folix-radius-lg;
+        padding: 24px;
+        margin-bottom: 24px;
+
+        .folix-welcome-avatar {
+            width: 56px;
+            height: 56px;
+            flex-shrink: 0;
+            border-radius: 14px;
+            background: @folix-btn-primary-bg;
+            color: @folix-btn-primary-text;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 26px;
+            text-transform: uppercase;
+        }
+
+        .folix-welcome-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .folix-welcome-email {
+            font-size: 20px;
+            font-weight: 700;
+            color: @folix-text-primary;
+            word-break: break-all;
+        }
+
+        .folix-welcome-sub {
+            color: @folix-text-secondary;
+            font-size: 13px;
+            margin-top: 3px;
+        }
+
+        .folix-welcome-settings {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: @folix-btn-primary-bg;
+            color: @folix-btn-primary-text;
+            font-weight: 700;
+            font-size: 14px;
+            border-radius: @folix-radius-md;
+            padding: 11px 22px;
+            text-decoration: none;
+            box-shadow: @folix-btn-primary-shadow;
+            transition: all @folix-transition-fast ease;
+
+            // 齿轮图标（FA6 solid \f013，子集已验证存在）
+            &::before {
+                content: '\f013';
+                font-family: 'Font Awesome 6 Free';
+                font-weight: 900;
+                font-style: normal;
+            }
+
+            &:hover {
+                transform: translateY(-2px);
+                color: @folix-btn-primary-text;
+            }
+        }
+    }
+
+    //
+    //  7. Dashboard Logout（底部居中登出）
+    //  _____________________________________________
+
+    .folix-dashboard-logout {
+        text-align: center;
+        margin-top: 8px;
+
+        .folix-logout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: transparent;
+            border: 1px solid @folix-border;
+            color: @folix-accent-light;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 14px 60px;
+            border-radius: @folix-radius-md;
+            text-decoration: none;
+            transition: all @folix-transition-fast ease;
+
+            // 登出图标（FA6 solid \f2f5 sign-out，子集已验证存在）
+            &::before {
+                content: '\f2f5';
+                font-family: 'Font Awesome 6 Free';
+                font-weight: 900;
+                font-style: normal;
+            }
+
+            &:hover {
+                background: @folix-opacity-dark-20;
+                border-color: @folix-border-red;
+                color: @folix-accent-light;
+            }
+        }
+    }
+}
+
+//
+//  响应式：窄屏欢迎卡换行（邮箱与设置按钮不挤压）
+//  _____________________________________________
+
+@media only screen and (max-width: @screen__m) {
+    .folix-welcome-card {
+        flex-wrap: wrap;
+        padding: 20px;
+
+        .folix-welcome-avatar {
+            width: 48px;
+            height: 48px;
+            font-size: 22px;
+        }
+
+        .folix-welcome-email {
+            font-size: 16px;
+        }
+
+        .folix-welcome-settings {
+            width: 100%;
+            justify-content: center;
+            margin-top: 12px;
+            box-sizing: border-box;
+        }
+    }
+
+    .folix-dashboard-logout .folix-logout-btn {
+        padding: 12px 40px;
+    }
 }

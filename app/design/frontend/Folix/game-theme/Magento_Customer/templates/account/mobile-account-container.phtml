@@ -9,27 +9,44 @@
 
 ?>
 <?php if($block->customerLoggedIn()):?>
+<?php
+/** 头部用户信息（gamebar 风格）：主题模板既有模式，取 customer session */
+$mobCustomer = \Magento\Framework\App\ObjectManager::getInstance()
+    ->get(\Magento\Customer\Model\Session::class)->getCustomer();
+$mobName = $mobCustomer->getFirstname() ?: $mobCustomer->getName();
+$mobInitial = mb_substr($mobName ?: '?', 0, 1);
+?>
 <div data-bind="scope: 'mobileCustomer'">
     <!-- 已登录：移动端列表布局 -->
     <!-- ko if: customer().firstname -->
     <div class="folix-moblie-customer-welcome">
         <div class="customer-menu-moblie">
+            <div class="folix-mob-user-header">
+                <span class="folix-mob-avatar"><?= $escaper->escapeHtml(mb_strtoupper($mobInitial)) ?></span>
+                <div class="folix-mob-user-info">
+                    <strong class="folix-mob-user-name">
+                        <?= $escaper->escapeHtml(__('Hi, %1', $mobName)) ?>
+                    </strong>
+                    <span class="folix-mob-user-email"><?= $escaper->escapeHtml($mobCustomer->getEmail()) ?></span>
+                </div>
+            </div>
             <div class="user-menu">
                 <!-- 菜单链接与 PC 端 welcome 下拉保持一致（My Account/My Key/
-                     My Coupon/My Orders/My Wishlist + divider + Sign Out） -->
-                <a href="<?= $escaper->escapeUrl($block->getUrl('customer/account')) ?>">
+                     My Coupon/My Orders/My Wishlist + divider + Sign Out），
+                     图标由 _mobile-account.less 的 ::before 按类名注入 -->
+                <a class="mob-link link-account" href="<?= $escaper->escapeUrl($block->getUrl('customer/account')) ?>">
                     <span><?= $escaper->escapeHtml(__('My Account')) ?></span>
                 </a>
-                <a href="<?= $escaper->escapeUrl($block->getUrl('folix/game_keys')) ?>">
+                <a class="mob-link link-key" href="<?= $escaper->escapeUrl($block->getUrl('folix/game_keys')) ?>">
                     <span><?= $escaper->escapeHtml(__('My Key')) ?></span>
                 </a>
-                <a href="<?= $escaper->escapeUrl($block->getUrl('signupcoupon/coupons/index')) ?>">
+                <a class="mob-link link-coupon" href="<?= $escaper->escapeUrl($block->getUrl('signupcoupon/coupons/index')) ?>">
                     <span><?= $escaper->escapeHtml(__('My Coupon')) ?></span>
                 </a>
-                <a href="<?= $escaper->escapeUrl($block->getUrl('sales/order/history')) ?>">
+                <a class="mob-link link-orders" href="<?= $escaper->escapeUrl($block->getUrl('sales/order/history')) ?>">
                     <span><?= $escaper->escapeHtml(__('My Orders')) ?></span>
                 </a>
-                <a href="<?= $escaper->escapeUrl($block->getUrl('wishlist')) ?>">
+                <a class="mob-link link-wishlist" href="<?= $escaper->escapeUrl($block->getUrl('wishlist')) ?>">
                     <span><?= $escaper->escapeHtml(__('My Wishlist')) ?></span>
                 </a>
                 <div class="divider"></div>
@@ -54,20 +71,6 @@
 }
 </script>
 <?php else:?>
-    <div class="folix-moblie-not-login">
-        <ul>
-            <li class="link authorization-link folix-auth-link" data-label="<?= $escaper->escapeHtml(__('or')) ?>">
-                <a class="moblie-login" href="<?= $escaper->escapeUrl($block->getUrl('customer/account/login')) ?>">
-                     <span><?= $escaper->escapeHtml(__('Sign In')) ?></span>
-                </a>
-                
-            </li>
-            <li class="moblie-create-account authorization-link">
-                <a href="<?= $escaper->escapeUrl($block->getUrl('customer/account/create')) ?>">
-                    <span><?= $escaper->escapeHtml(__('Create Account')) ?></span>
-                </a>
-            </li>
-        </ul>
-    </div>
-
+    <!-- 游客登录入口不再由本模板输出：原生 header.links 经 theme.js 克隆进 #store.links 已
+         提供 Sign In / Create an Account，此处再输出一份会重复；样式见 _mobile-account.less -->
 <?php endif;?>

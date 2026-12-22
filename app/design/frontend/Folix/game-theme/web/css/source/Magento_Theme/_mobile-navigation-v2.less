@@ -57,12 +57,12 @@
                     letter-spacing: 1px;
                 }
 
-                // 激活态 - Menu
+                // 激活态 - gamebar 式：金字 + 底部发光下划线（去掉整块黄底）
                 &.active {
-                    background: @folix-secondary;
+                    background: transparent;
 
                     a {
-                        color: @folix-text-on-dark;
+                        color: @folix-secondary;
                         text-shadow: none;
                     }
 
@@ -208,9 +208,11 @@
             > a.level-top {
                 color: @folix-text-primary;
 
-                // 火焰图标
+                // 火焰图标（FA6，跨设备一致）
                 &::after {
-                    content: '🔥';
+                    content: '\f06d';
+                    font-family: 'Font Awesome 6 Free';
+                    font-weight: 900;
                     margin-left: 12px;
                     font-size: 18px;
                     animation: pulse 2s ease-in-out infinite;

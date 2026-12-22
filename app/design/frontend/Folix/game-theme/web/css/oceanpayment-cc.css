@@ -1,0 +1,86 @@
+/**
+ * Folix Game Theme - Oceanpayment 嵌入式信用卡表单深色样式
+ *
+ * 该文件不在页面里引用：通过 Oceanpayment.init(sandbox, cssUrl, lang, config)
+ * 的 cssUrl 参数 postMessage 给网关 iframe（test-secure.oceanpayment.com/
+ * gateway/direct/checkpage），由 iframe 页面动态注入，用于把网关默认白底表单
+ * 对齐主题深色风格，并修正 iOS Safari 上的原生 input 外观/聚焦缩放/autofill。
+ *
+ * 网关 iframe 内 DOM 参考（2026-12 实测 /pages/payment.html）：
+ *   input.field__input / .input-data / .input-element / .number_box（type=text/tel）
+ *   .field__label、.field、.field--half、.CardNumber、.expiration_date
+ *
+ * 注意：这里不能用 LESS 变量，独立静态 CSS，色值与 _custom-variables-esports.less 对齐。
+ */
+
+body,
+html,
+.content,
+.main,
+form {
+    background: transparent !important;
+    color: #FFFFFF;
+    font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* 输入框：深色卡片风 + 去掉 iOS 原生外观 */
+.field__input,
+input.field__input,
+input.input-element,
+input.input-data,
+input.number_box,
+input[type="text"],
+input[type="tel"],
+select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background: #1E293B !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-radius: 8px !important;
+    color: #FFFFFF !important;
+    /* ≥16px：iOS Safari 聚焦不触发页面自动缩放 */
+    font-size: 16px !important;
+    line-height: 1.4;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+}
+
+.field__input:focus,
+input.input-element:focus,
+input[type="text"]:focus,
+input[type="tel"]:focus {
+    border-color: #FFD700 !important;
+    box-shadow: none !important;
+    -webkit-box-shadow: none !important;
+    outline: none !important;
+}
+
+/* 标签与占位符 */
+.field__label,
+label {
+    color: #94A3B8 !important;
+}
+
+.field__input::placeholder,
+input::placeholder {
+    color: #64748B !important;
+    opacity: 1;
+}
+
+/* iOS/Chrome autofill：黄底黑字 → 深色底白字 */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #FFFFFF;
+    -webkit-box-shadow: 0 0 0 1000px #1E293B inset !important;
+    caret-color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    transition: background-color 50000s ease-in-out 0s;
+}
+
+/* 错误提示保持醒目 */
+.error-tip,
+#errorSpan {
+    color: #FF6B6B !important;
+}

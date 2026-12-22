@@ -1,17 +1,11 @@
-& when (@media-common = true) {  
+// 主菜单条：navigation.sections 保持在原生 page.top（不再 move 进 header.panel），
+// 所以这里直接对顶层 .sections.nav-sections 定位，不再嵌在 .panel.header 下。
+& when (@media-common = true) {
 
-
-    .folix-nav-container {
-           .sections.nav-sections {
-            display: flex;
-            justify-content: start;
-            align-items: center;
-        }
-    }
 
     .sections.nav-sections {
-         background: transparent;
-         margin: 0;
+        background: transparent;
+        margin: 0;
     }
 
 }
@@ -19,18 +13,14 @@
 
 .media-width(@extremum, @break) when (@extremum = 'min') and (@break = @screen__m)  {
 
-    .folix-nav-container {
-        .sections.nav-sections {
-            flex: 1 1 auto;
-        }
-    }
-
-    .folix-top-search {
-         // 搜索框容器
-            .form.minisearch {
-              display: flex;
-              align-items: stretch;
-            }
+    // 菜单条与购物车共占 header.content 行 2（flex 由 _header.less 控制），不再整宽
+    // 注意：display:flex/align-items:center 只能用在桌面横排菜单条上；
+    // 移动端 .nav-sections 是整高抽屉，套 flex 居中会把内容顶到屏幕中间（已踩坑）。
+    .sections.nav-sections {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        width: auto;
     }
 
     .navigation li.level0 {
@@ -128,17 +118,10 @@
 .media-width(@extremum, @break) when (@extremum = 'max') and (@break = @screen__m)  { 
            // ==============================================
         
-        .folix-nav-container {
-            .sections.nav-sections {
-                flex-direction: column;
-            }
+        // 移动端抽屉：恢复块级流式布局，内容从顶部开始（覆盖任何 flex 居中）
+        .sections.nav-sections {
+            display: block;
         }
-       .folix-top-search{
-          flex: 1;
-        
-            
-          
-       }
 
         // Nav Toggle — 移动端菜单开关按钮
         .nav-toggle {

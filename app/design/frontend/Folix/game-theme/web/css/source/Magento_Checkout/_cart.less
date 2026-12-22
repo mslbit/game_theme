@@ -62,7 +62,9 @@
             border-bottom: 2px solid @folix-border;
             
             &::before {
-                content: '📋';
+                content: '\f0d1';
+                font-family: 'Font Awesome 6 Free';
+                font-weight: 900;
                 font-size: 20px;
             }
         }
@@ -99,7 +101,9 @@
                 gap: @indent__s;
                 
                 &::before {
-                    content: '📦';
+                    content: '\f481';
+                    font-family: 'Font Awesome 6 Free';
+                    font-weight: 900;
                     font-size: 16px;
                 }
             }
@@ -218,7 +222,9 @@
             box-shadow: @folix-btn-primary-shadow;
 
             &::before {
-                content: '🔥';
+                content: '\f06d';
+                font-family: 'Font Awesome 6 Free';
+                font-weight: 900;
                 font-size: 18px;
             }
 
@@ -346,6 +352,10 @@
                 width: 50px;
                 height: 36px;
                 border: none;
+                // 覆盖 Luma .input-text 默认白底（否则 Qty 框在深色容器里显白）
+                background: transparent;
+                -webkit-appearance: none;
+                appearance: none;
                 text-align: center;
                 font-size: 14px;
                 font-weight: 600;
@@ -383,7 +393,8 @@
                 }
                 
                 &:before {
-                    font-family: inherit;
+                    font-family: 'Font Awesome 6 Free';
+                    font-weight: 900;
                     font-size: 14px;
                     line-height: 1;
                     margin-right: @indent__xs;
@@ -392,13 +403,13 @@
             
             .action-edit {
                 &:before {
-                    content: '✏️';
+                    content: '\f044';
                 }
             }
             
             .action-delete {
                 &:before {
-                    content: '🗑️';
+                    content: '\f1f8';
                 }
             }
         }
@@ -493,7 +504,9 @@
                     gap: @indent__s;
                     
                     &::before {
-                        content: '🎟️';
+                        content: '\f145';
+                        font-family: 'Font Awesome 6 Free';
+                        font-weight: 900;
                         font-size: 16px;
                     }
                 }

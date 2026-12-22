@@ -74,6 +74,9 @@
                 button {
                     width: 12px;
                     height: 12px;
+                    // 全局 _global.less 给 button 加了 min-width:44px（触控热区），
+                    // 会把 12px 圆点撑成 44×12 胶囊/线。这里按圆点实际尺寸覆盖，保证各机型都是正圆。
+                    min-width: 12px;
                     border-radius: 50%;
                     background: @folix-opacity-white-80;
                     border: none;
@@ -91,9 +94,10 @@
                 }
                 
                 &.slick-active button {
+                    // 激活态只换颜色，保持与未激活同尺寸的圆点。
+                    // （原 width:32px / border-radius:6px 会把它拉成胶囊/线，
+                    //  且与移动端断点宽度不同 → 各机型观感不一致）
                     background: @folix-text-primary;
-                    width: 32px;
-                    border-radius: 6px;
                 }
             }
         }
@@ -304,10 +308,7 @@
                 button {
                     width: 10px;
                     height: 10px;
-                }
-                
-                &.slick-active button {
-                    width: 24px;
+                    min-width: 10px;    // 同上，防全局 min-width:44px 把圆点拉成线
                 }
             }
         }

@@ -1,5 +1,7 @@
 //
 //  Folix Mobile Account Styles
+//  移动端账户抽屉（nav-sections ACCOUNT tab），对标 gamebar.gg：
+//  用户信息头（金色渐变字母头像 + 名字/邮箱）+ 图标圆角卡片行 + 胶囊 Logout
 //  _____________________________________________
 
 & when (@media-common = true) {
@@ -14,68 +16,270 @@
             width: 100%;
         }
 
+        //
+        //  用户信息头
+        //  _____________________________________________
+
+        .folix-mob-user-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 4px 4px 18px;
+        }
+
+        .folix-mob-avatar {
+            flex-shrink: 0;
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: @folix-gradient-gold;
+            border-radius: 50%;
+            color: #16213e;
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1;
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.25);
+        }
+
+        .folix-mob-user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .folix-mob-user-name {
+            color: @folix-text-primary;
+            font-size: 16px;
+            font-weight: 700;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .folix-mob-user-email {
+            color: @folix-text-secondary;
+            font-size: 13px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        //
+        //  菜单列表（行本身即卡片，无外框）
+        //  _____________________________________________
+
         .user-menu {
             display: grid;
             width: 100%;
             gap: 10px;
             margin: 0;
-            padding: 15px;
-            background: @folix-bg-card;
-            border-radius: @folix-radius-md;
-            box-shadow: @folix-shadow-lg;
+            padding: 0;
+            background: transparent;
+            border: none;
+            box-shadow: none;
             box-sizing: border-box;
-            border: 1px solid @folix-border;
         }
 
-        .user-menu a {
-            display: block;
-            padding: 12px 15px;
+        .user-menu a.mob-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
             text-decoration: none;
             color: @folix-text-primary;
-            border: 1px solid @folix-border;
-            border-radius: @folix-radius-sm;
+            // 浮起卡片：背景比抽屉(#1E293B→#0A1628)略亮 + 柔和阴影，边框很淡
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: @folix-radius-lg;
             transition: all @folix-transition-fast ease;
-            font-size: @font-size__base;
+            font-size: 15px;
+            font-weight: 600;
             text-align: left;
-            background: @folix-bg-page-base;
+            background: #2A3A52;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
 
-            &:hover {
-                background: @folix-bg-hover;
-                border-color: @folix-secondary;
+            // 左侧图标（FA6 solid，按需码表见 _font-awesome-config.less 说明）
+            &::before {
+                font-family: 'Font Awesome 6 Free';
+                font-weight: 900;
+                font-style: normal;
+                font-size: 15px;
+                width: 20px;
+                flex-shrink: 0;
+                text-align: center;
                 color: @folix-secondary;
             }
 
-            span {
-                display: block;
-                width: 100%;
-                text-align: left;
+            // 右侧 chevron
+            &::after {
+                content: '\f054';
+                font-family: 'Font Awesome 6 Free';
+                font-weight: 900;
+                font-style: normal;
+                font-size: 12px;
+                margin-left: auto;
+                color: @folix-text-muted;
+                transition: all @folix-transition-fast ease;
+            }
+
+            &:hover,
+            &:active {
+                background: #324259;
+                border-color: rgba(255, 215, 0, 0.55);
                 color: @folix-text-primary;
+
+                &::after {
+                    color: @folix-secondary;
+                }
+            }
+
+            span {
+                color: inherit;
             }
         }
+
+        a.mob-link.link-account::before { content: '\f007'; }   // user
+        a.mob-link.link-key::before      { content: '\f084'; }   // key
+        a.mob-link.link-coupon::before   { content: '\f145'; }   // ticket
+        a.mob-link.link-orders::before   { content: '\f466'; }   // box（字体无 \f49d，实测豆腐块）
+        a.mob-link.link-wishlist::before { content: '\f004'; }   // heart
 
         .divider {
             height: 1px;
             background: @folix-border;
-            margin: 8px 0;
+            margin: 4px 0;
         }
 
-        .logout {
-            color: @folix-error !important;
+        //
+        //  Sign Out：全宽描边胶囊（gamebar 式），保留主题 danger 语义
+        //  _____________________________________________
 
-            &:hover {
-                background: @folix-error-bg !important;
-                border-color: @folix-error !important;
+        .user-menu a.logout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 13px 16px;
+            margin-top: 4px;
+            box-sizing: border-box;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: @folix-radius-full;
+            color: @folix-text-primary !important;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all @folix-transition-fast ease;
+
+            &::before {
+                content: '\f2f5';
+                font-family: 'Font Awesome 6 Free';
+                font-weight: 900;
+                font-style: normal;
+                font-size: 14px;
+                color: inherit;
+            }
+
+            span {
+                display: inline;
+                width: auto;
+                text-align: center;
+                color: inherit;
+            }
+
+            &:hover,
+            &:active {
+                background: @folix-error-bg;
+                border-color: @folix-error;
                 color: @folix-error !important;
             }
         }
     }
-    .folix-moblie-not-login {
-         li {
-             list-style-type: none;
-             a {
-                 padding: 10px 0;
-             }
-         }
+    //  游客登录入口：本主题自定义 folix-moblie-not-login 已移除，改由原生
+    //  header.links（theme.js 克隆进 #store.links）承载，统一成 gamebar 式圆角卡片行。
+    .section-item-content .header.links {
+        list-style: none;
+        margin: 0;
+        padding: 12px;
+
+        > li {
+            list-style: none;
+            margin: 0 0 10px;
+            border: 0;
+
+            // 去掉 Luma 给 li[data-label] 加的 "or" 分隔伪元素（竖排下会多出一行）
+            &::before,
+            &::after { content: none; }
+
+            &:last-child { margin-bottom: 0; }
+
+            // 游客态 welcome 是 KO 克隆未绑定的空壳，不占位
+            &.greet { display: none; }
+
+            > a {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 14px 16px;
+                // 浮起卡片：背景比抽屉亮 + 柔和阴影，与登录态一致
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: @folix-radius-lg;
+                background: #2A3A52;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+                color: @folix-text-primary;
+                font-size: 15px;
+                font-weight: 600;
+                text-decoration: none;
+                text-align: left;
+
+                // 右侧 chevron（对齐登录态 .mob-link 的 \f054）
+                &::after {
+                    content: '\f054';
+                    font-family: 'Font Awesome 6 Free';
+                    font-weight: 900;
+                    font-style: normal;
+                    font-size: 12px;
+                    margin-left: auto;
+                    color: @folix-text-muted;
+                    transition: all @folix-transition-fast ease;
+                }
+
+                &:hover,
+                &:active {
+                    background: #324259;
+                    border-color: rgba(255, 215, 0, 0.55);
+                    color: @folix-text-primary;
+
+                    &::after {
+                        color: @folix-secondary;
+                    }
+                }
+            }
+
+            // Sign In 的左侧图标由原生 authorization-link 的 SVG(.folix-user-icon) 提供，
+            // 这里只把它对齐成与 .mob-link ::before 一致的宽度/颜色，不再叠 FA6 图标。
+            &.authorization-link > a .folix-user-icon {
+                width: 20px;
+                flex-shrink: 0;
+                color: @folix-secondary;
+            }
+
+            // Create an Account（无原生图标的 li）补左侧 FA6 user-plus 图标，与登录态卡片一致。
+            &:not(.authorization-link):not(.greet) > a::before {
+                content: '\f234';
+                font-family: 'Font Awesome 6 Free';
+                font-weight: 900;
+                font-style: normal;
+                font-size: 15px;
+                width: 20px;
+                flex-shrink: 0;
+                text-align: center;
+                color: @folix-secondary;
+            }
+        }
     }
 }
 
@@ -94,24 +298,9 @@
         padding: 10px;
         flex-direction: column;
 
-        .user-menu {
-            min-width: auto;
-            max-width: 100%;
-            padding: 10px;
-            gap: 8px;
-        }
-
-        .user-menu a {
-            padding: 10px 12px;
-            font-size: @font-size__base - 1;
-
-            span {
-                font-size: @font-size__base - 1;
-            }
-        }
-
-        .divider {
-            margin: 6px 0;
+        .user-menu a.mob-link {
+            padding: 12px 14px;
+            font-size: 14px;
         }
     }
 }
@@ -121,13 +310,8 @@
     .folix-moblie-customer-welcome {
         padding: 8px 5px;
 
-        .user-menu {
-            padding: 12px;
-            gap: 8px;
-        }
-
-        .user-menu a {
-            padding: 8px 10px;
+        .user-menu a.mob-link {
+            padding: 11px 12px;
         }
     }
 }

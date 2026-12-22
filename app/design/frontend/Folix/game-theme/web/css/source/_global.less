@@ -74,6 +74,12 @@
     .minicart-items {
          .item-qty {
              color: @folix-text-primary;
+             // 显式深色，防 Luma 默认白底在 Qty 输入框上泄漏
+             background: @folix-bg-page-base;
+             border: 1px solid @folix-input-border;
+             border-radius: @folix-radius-sm;
+             -webkit-appearance: none;
+             appearance: none;
          }
     }
     .awx-billing-confirm-tip,.awx-qrcode-tip {
@@ -87,6 +93,55 @@
              order: 0;
          }
          
+    }
+
+    //
+    //  iOS Safari input 修正：去掉原生外观（圆角/内阴影）+ autofill 深色
+    //  _____________________________________________
+
+    input[type="text"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="search"],
+    input[type="number"],
+    input[type="email"],
+    input[type="url"],
+    textarea {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+    }
+
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus {
+        -webkit-box-shadow: 0 0 0 1000px @folix-bg-dark inset;
+        -webkit-text-fill-color: @folix-text-primary;
+        caret-color: @folix-text-primary;
+        transition: background-color 50000s ease-in-out 0s;
+    }
+
+    //
+    //  minicart Update 按钮：原生靠 qty change 后 fade 动画才显示，
+    //  “改完数字直接点”第一次点击总落在隐藏期 → 常显，点击仍走原生 updateItemQty
+    //  _____________________________________________
+
+    .block-minicart .update-cart-item {
+        display: inline-block !important;
+        padding: 7px 16px;
+        background: transparent;
+        border: 1px solid @folix-secondary;
+        border-radius: @folix-radius-sm;
+        color: @folix-secondary;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all @folix-transition-fast ease;
+
+        &:hover {
+            background: @folix-secondary;
+            color: @folix-btn-primary-text;
+        }
     }
 }
 
@@ -117,7 +172,7 @@
     .block.newsletter .field .control:before {
         line-height: 3;
     }
-    .folix-nav-container {
+    .panel.header {
         .minicart-wrapper {
              margin-top: 0px;
         }
@@ -140,5 +195,28 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
+    }
+
+    // 上面的全局 button min-width:44px（Apple 触控热区）会把 slick 轮播的
+    // 分页小圆点撑成 44×10~12 的胶囊/线，圆点变线且各机型观感不一。
+    // 这里统一豁免（特异性 0,1,2 高于全局 button 0,0,1），让圆点按各自 width 成正圆，
+    // 全站轮播（banner / 产品轮播 / 相关商品等）一致。
+    .slick-dots li button {
+        min-width: 0;
+    }
+
+    // iOS 上 font-size < 16px 的输入框聚焦会触发页面自动缩放。
+    // 用 !important 覆盖 _cart.less qty / _review.less 等更具体的 14px 声明；
+    // 本规则仅在 max @screen__m 移动端块内，桌面不受影响。
+    input[type="text"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="search"],
+    input[type="number"],
+    input[type="email"],
+    input[type="url"],
+    select,
+    textarea {
+        font-size: 16px !important;
     }
 }

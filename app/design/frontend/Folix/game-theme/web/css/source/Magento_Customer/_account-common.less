@@ -60,20 +60,24 @@
         border-right: 1px solid @folix-border;
     }
 
-    // 导航区块
+    // 导航区块（对标 gamebar.gg，与移动端账户抽屉 _mobile-account.less 同风格：
+    // 图标圆角卡片行 + chevron；原生 block-collapsible-nav 结构/链接不变）
     .account .block-collapsible-nav {
         margin-bottom: 0;
 
         .title {
-            font-size: 18px;
-            font-weight: 600;
-            color: @folix-text-primary;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
-            border-bottom: 2px solid @folix-secondary;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: @folix-text-muted;
+            margin-bottom: 12px;
+            padding: 0 4px;
+            border-bottom: none;
 
             strong {
-                color: @folix-text-primary;
+                color: @folix-text-muted;
+                font-weight: 700;
             }
         }
 
@@ -81,57 +85,137 @@
             padding: 0;
         }
 
-        // 导航列表
+        // 导航列表：行即卡片
         .nav.items {
             list-style: none;
             padding: 0;
             margin: 0;
 
             .nav.item {
-                margin-bottom: 8px;
-                border-radius: 8px;
-                transition: all 0.3s ease;
+                margin-bottom: 10px;
+                border-radius: @folix-radius-lg;
 
-                // 导航链接
+                // 普通链接行
                 a {
-                    display: block;
-                    padding: 12px 16px;
-                    color: @folix-text-secondary;
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    padding: 13px 16px;
                     text-decoration: none;
+                    color: @folix-text-primary;
+                    background: @folix-bg-card;
+                    border: 1px solid @folix-border;
+                    border-radius: @folix-radius-lg;
                     font-size: 14px;
-                    font-weight: 500;
-                    border-radius: 8px;
-                    transition: all 0.3s ease;
+                    font-weight: 600;
                     position: relative;
+                    transition: all @folix-transition-fast ease;
+
+                    // 左侧图标（FA6 solid，码表同 _mobile-account.less）
+                    &::before {
+                        font-family: 'Font Awesome 6 Free';
+                        font-weight: 900;
+                        font-style: normal;
+                        font-size: 15px;
+                        width: 20px;
+                        flex-shrink: 0;
+                        text-align: center;
+                        color: @folix-secondary;
+                    }
+
+                    // 右侧 chevron
+                    &::after {
+                        content: '\f054';
+                        font-family: 'Font Awesome 6 Free';
+                        font-weight: 900;
+                        font-style: normal;
+                        font-size: 12px;
+                        margin-left: auto;
+                        color: @folix-text-muted;
+                        transition: all @folix-transition-fast ease;
+                    }
 
                     &:hover {
                         background: @folix-bg-hover;
+                        border-color: rgba(255, 215, 0, 0.35);
                         color: @folix-text-primary;
-                        padding-left: 20px;
+                        padding-left: 16px;
+
+                        &::after {
+                            color: @folix-secondary;
+                        }
                     }
                 }
 
-                // 当前激活项
+                // 按链接映射图标（顺序敏感：customer/account 通用规则必须在 account/edit 之前，
+                // /customer/account/edit/ 同时命中两者，同特异度后规则胜出）
+                a[href*="customer/account"]::before   { content: '\f007'; }  // user
+                a[href*="game_keys"]::before          { content: '\f084'; }  // key
+                a[href*="order/history"]::before      { content: '\f466'; }  // box（字体无 \f49d box-open，实测会豆腐块）
+                a[href*="signupcoupon"]::before       { content: '\f145'; }  // ticket
+                a[href*="wishlist"]::before           { content: '\f004'; }  // heart
+                a[href*="account/edit"]::before       { content: '\f4fa'; }  // user-pen
+                a[href*="review/customer"]::before    { content: '\f005'; }  // star
+                a[href*="newsletter"]::before         { content: '\f0e0'; }  // envelope
+
+                // 当前页：原生渲染为 <strong>，同样卡片行 + 金色描边高亮
                 &.current {
-                    background: @folix-opacity-gold-10;
-                    border-left: 3px solid @folix-secondary;
+                    background: transparent;
+                    border-left: none;
 
                     strong {
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                        padding: 13px 16px;
+                        margin: 0;
+                        background: @folix-opacity-gold-10;
+                        border: 1px solid rgba(255, 215, 0, 0.45);
+                        border-radius: @folix-radius-lg;
                         color: @folix-secondary;
-                        font-weight: 600;
+                        font-size: 14px;
+                        font-weight: 700;
+
+                        &::before {
+                            content: '\f007';
+                            font-family: 'Font Awesome 6 Free';
+                            font-weight: 900;
+                            font-style: normal;
+                            font-size: 15px;
+                            width: 20px;
+                            flex-shrink: 0;
+                            text-align: center;
+                            color: @folix-secondary;
+                        }
                     }
                 }
-
-                // 分隔线
+                // 分隔线：弱化间距即可，卡片行之间不再画线
                 .delimiter {
-                    display: block;
-                    height: 1px;
-                    background: @folix-border;
-                    margin: 16px 0;
+                    display: none;
                 }
             }
         }
     }
+
+    //
+    //  4b. current 项图标按页面 handle 映射（body 带 layout handle 类），
+    //  避免所有子页的 current 都顶着默认 user 图标
+    //  _____________________________________________
+
+    // 注意：必须带 .nav.item，否则特异度低于通用规则
+    // (.account .block-collapsible-nav .nav.items .nav.item.current strong::before = 0,7,2)，会顶不掉默认 user 图标。
+    body.sales-order-history .block-collapsible-nav .nav.items .nav.item.current strong::before  { content: '\f466'; }  // box
+    body.folix-game_keys-index .block-collapsible-nav .nav.items .nav.item.current strong::before { content: '\f084'; }  // key（注意：实际 body 类是 game_keys 下划线，非连字符）
+    body.signupcoupon-coupons-index .block-collapsible-nav .nav.items .nav.item.current strong::before { content: '\f145'; } // ticket
+    body.wishlist-index-index .block-collapsible-nav .nav.items .nav.item.current strong::before  { content: '\f004'; }  // heart
+    body.customer-account-edit .block-collapsible-nav .nav.items .nav.item.current strong::before { content: '\f4fa'; }  // user-pen
+    body.review-customer-index .block-collapsible-nav .nav.items .nav.item.current strong::before { content: '\f005'; }  // star
+    body.newsletter-manage-index .block-collapsible-nav .nav.items .nav.item.current strong::before { content: '\f0e0'; } // envelope
+
+    //
+    //  4c. 仪表盘页保留左侧菜单：它是进入 Game Keys/订单/优惠券等子页的原生主入口，
+    //  隐藏会砍掉桌面导航能力，故不删。当前页 My Account 以高亮卡片呈现即可。
+    //  _____________________________________________
 
     //
     //  5. Block卡片样式

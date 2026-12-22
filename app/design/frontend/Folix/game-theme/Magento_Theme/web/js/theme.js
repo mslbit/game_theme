@@ -15,7 +15,11 @@ define([
         container: '#maincontent'
     });
 
-    $('.panel.header > .header.links').clone().appendTo('#store\\.links');
+    // 幂等克隆：theme.js 可能被 data-mage-init + requirejs 触发多次，
+    // 不去重就会向 #store.links 追加多份 header.links（抽屉里 Sign In/Create 重复）。
+    if (!$('#store\\.links .header.links').length) {
+        $('.panel.header > .header.links').clone().appendTo('#store\\.links');
+    }
     $('#store\\.links li a').each(function () {
         var id = $(this).attr('id');
 

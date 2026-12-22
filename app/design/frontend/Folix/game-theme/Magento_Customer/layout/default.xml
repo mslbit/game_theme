@@ -12,12 +12,38 @@
             <arguments>
                <argument name="css_class" xsi:type="string">user-dropdown-menu</argument>
             </arguments>
+            <!-- 已登录 welcome 下拉菜单项：header.links 内的 customer 块（主题 customer.phtml）
+                 渲染其子块 top.links（Luma 已 move top.links → customer）。My Account / My Wishlist /
+                 Sign Out 由原生模块提供，此处补 My Key / My Coupon / My Orders
+                 （SortLinkInterface label+path+sortOrder，同客户中心侧栏先例）。 -->
+            <block class="Magento\Customer\Block\Account\SortLinkInterface" name="folix.link.my-key">
+                <arguments>
+                    <argument name="label" xsi:type="string" translate="true">My Key</argument>
+                    <argument name="path" xsi:type="string">folix/game_keys</argument>
+                    <argument name="sortOrder" xsi:type="number">115</argument>
+                </arguments>
+            </block>
+            <block class="Magento\Customer\Block\Account\SortLinkInterface" name="folix.link.my-coupon">
+                <arguments>
+                    <argument name="label" xsi:type="string" translate="true">My Coupon</argument>
+                    <argument name="path" xsi:type="string">signupcoupon/coupons/index</argument>
+                    <argument name="sortOrder" xsi:type="number">116</argument>
+                </arguments>
+            </block>
+            <block class="Magento\Customer\Block\Account\SortLinkInterface" name="folix.link.my-orders">
+                <arguments>
+                    <argument name="label" xsi:type="string" translate="true">My Orders</argument>
+                    <argument name="path" xsi:type="string">sales/order/history</argument>
+                    <argument name="sortOrder" xsi:type="number">117</argument>
+                </arguments>
+            </block>
         </referenceBlock>
         
          <referenceBlock name="header.links">
             <block class="Magento\Framework\View\Element\Template" name="customer-nocache" template="Magento_Customer::account/customer-nocache.phtml" before="-"/>
         </referenceBlock>
         <move element="customer" destination="customer-nocache" after="-" />
-         <move element="header.links" destination="folix.top.right" after="-" />  
+        <!-- header.links 不再 move 到 folix.top.right（Top Bar 已删，容器不存在，会报 Broken reference）；
+             保留 header.links 在其原生父容器，移动端 Account 标签仍可用 -->
     </body>
 </page>
