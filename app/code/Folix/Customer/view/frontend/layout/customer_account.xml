@@ -7,21 +7,22 @@
  * 参考: vendor/magento/module-customer/view/frontend/layout/customer_account.xml
  * 
  * 功能：
- * 1. 移除主导航菜单（顶部）
+ * 1. 保留顶部主导航菜单（navigation.sections = 桌面分类菜单条 + 移动 MENU/ACCOUNT 抽屉）
  * 2. 移除搜索框
  * 3. 保留左侧账户导航栏
  * 4. 移除右侧附加侧边栏
+ * 5. 移除头部登录后 welcome 下拉（HI, {firstname}），避免与左侧账户导航重复
  */
 -->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <body>
         <!-- ========================================== -->
-        <!-- 移除顶部主导航菜单 -->
+        <!-- 顶部主导航菜单：保留（用户要求账户页也能浏览分类菜单） -->
+        <!-- 原移除 navigation.sections 会让账户页头部丢失菜单条，故此处不再移除 -->
         <!-- ========================================== -->
-        <referenceBlock name="navigation.sections" remove="true"/>
-        
+
         <!-- ========================================== -->
-        <!-- 移除顶部搜索框 -->
+        <!-- 移除顶部搜索框（头部已改用原生 top.search，move 进 header.panel） -->
         <!-- ========================================== -->
         <referenceBlock name="top.search" remove="true"/>
         
@@ -29,6 +30,13 @@
         <!-- 移除右侧附加侧边栏 -->
         <!-- ========================================== -->
         <referenceContainer name="sidebar.additional" remove="true"/>
+
+        <!-- ========================================== -->
+        <!-- 移除头部登录后 welcome 下拉（HI, {firstname} 及 My Account/Orders/Sign Out 子菜单） -->
+        <!-- 用户反馈：账户页左侧已有 customer_account_navigation 完整菜单，头部再放一份重复 -->
+        <!-- 块定义见 Magento_Theme/layout/default.xml L71 folix.header.customer -->
+        <!-- ========================================== -->
+        <referenceBlock name="folix.header.customer" remove="true"/>
         
         <!-- ========================================== -->
         <!-- 在账户导航中添加游戏卡密链接 -->

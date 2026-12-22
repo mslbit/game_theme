@@ -6,15 +6,30 @@
 
 /** @var \Magento\Framework\View\Element\Template $block */
 /** @var \Folix\Customer\Block\Dashboard $parentBlock */
-?>
-<?php 
-// 通过getParentBlock()获取父Block（Dashboard）的客户信息
+
+// 数据全部取自父块（原生 Magento\Customer\Block\Account\Dashboard\Info 提供 getName()/getCustomer()）
 $parentBlock = $block->getParentBlock();
-$customerName = $parentBlock->getName();
+$customerName = trim((string)$parentBlock->getName());
+$customer = $parentBlock->getCustomer();
+$customerEmail = $customer ? trim((string)$customer->getEmail()) : '';
+// 头像首字母（无姓名时回退到邮箱首字符）
+$initial = $customerName !== '' ? mb_substr($customerName, 0, 1) : ($customerEmail !== '' ? mb_substr($customerEmail, 0, 1) : '');
+// 账户设置页地址（原生路由）
+$editUrl = $block->getUrl('customer/account/edit');
 ?>
 
-<!-- Welcome Banner -->
-<div class="welcome-banner">
-    <div class="welcome-title"><?= $block->escapeHtml(__('Hello, %1!', $customerName)) ?></div>
-    <div class="welcome-text"><?= $block->escapeHtml(__('Welcome back to your account dashboard. Manage your orders, wishlist, and game keys.')) ?></div>
+<!-- Welcome Card（对标 gamebar.gg：首字母头像 + 邮箱 + 账户设置入口） -->
+<div class="folix-welcome-card">
+    <div class="folix-welcome-avatar" aria-hidden="true"><?= $block->escapeHtml($initial) ?></div>
+    <div class="folix-welcome-info">
+        <?php if ($customerEmail !== ''): ?>
+            <div class="folix-welcome-email"><?= $block->escapeHtml($customerEmail) ?></div>
+        <?php endif; ?>
+        <?php if ($customerName !== ''): ?>
+            <div class="folix-welcome-sub"><?= $block->escapeHtml(__('Hello, %1!', $customerName)) ?></div>
+        <?php endif; ?>
+    </div>
+    <a href="<?= $block->escapeUrl($editUrl) ?>" class="folix-welcome-settings">
+        <span><?= $block->escapeHtml(__('Account Settings')) ?></span>
+    </a>
 </div>

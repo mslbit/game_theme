@@ -11,4 +11,9 @@
     <type name="Magento\Quote\Model\Quote\Item\Processor">
        <plugin name="Folix_Customer::customer_resales_plugin" type="Folix\Customer\Plugin\QuoteItemProcessor" />
     </type>
+    <!--  PayPal SaaS 未接入时 payments section 会抛签名异常，连带整批 section/load 返回 400  -->
+    <type name="Magento\PaymentServicesPaypal\CustomerData\SdkParams">
+        <plugin name="Folix_Customer::paypal_sdk_params_guard"
+                type="Folix\Customer\Plugin\CustomerData\PaypalSdkParamsGuard" />
+    </type>
 </config>

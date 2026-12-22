@@ -7,6 +7,7 @@ namespace Folix\Customer\Block;
 
 use Magento\Customer\Helper\Session\CurrentCustomer;
 use Magento\Customer\Helper\View;
+use Magento\Customer\Model\Url as CustomerUrl;
 use Magento\Framework\View\Element\Template\Context;
 use Magento\Newsletter\Model\SubscriberFactory;
 
@@ -26,12 +27,18 @@ use Magento\Newsletter\Model\SubscriberFactory;
 class Dashboard extends \Magento\Customer\Block\Account\Dashboard\Info
 {
     /**
+     * @var CustomerUrl
+     */
+    private $customerUrl;
+
+    /**
      * Constructor
      *
      * @param Context $context
      * @param CurrentCustomer $currentCustomer
      * @param SubscriberFactory $subscriberFactory
      * @param View $helperView
+     * @param CustomerUrl $customerUrl
      * @param array $data
      */
     public function __construct(
@@ -39,8 +46,10 @@ class Dashboard extends \Magento\Customer\Block\Account\Dashboard\Info
         CurrentCustomer $currentCustomer,
         SubscriberFactory $subscriberFactory,
         View $helperView,
+        CustomerUrl $customerUrl,
         array $data = []
     ) {
+        $this->customerUrl = $customerUrl;
         parent::__construct(
             $context,
             $currentCustomer,
@@ -48,5 +57,15 @@ class Dashboard extends \Magento\Customer\Block\Account\Dashboard\Info
             $helperView,
             $data
         );
+    }
+
+    /**
+     * 复用原生 Magento\Customer\Model\Url 生成登出地址（与头部 AuthorizationLink 同一机制）
+     *
+     * @return string
+     */
+    public function getLogoutUrl(): string
+    {
+        return $this->customerUrl->getLogoutUrl();
     }
 }

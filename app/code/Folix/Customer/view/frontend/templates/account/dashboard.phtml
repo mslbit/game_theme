@@ -41,5 +41,12 @@
 
         </div>
 
+        <!-- 登出入口（对标 gamebar.gg 底部居中 Logout；上轮移除头部 welcome 下拉后，账户页缺退出入口，此处补回。URL 复用原生 Customer\Model\Url::getLogoutUrl） -->
+        <div class="folix-dashboard-logout">
+            <a href="<?= $block->escapeUrl($block->getLogoutUrl()) ?>" class="folix-logout-btn">
+                <span><?= $block->escapeHtml(__('Logout')) ?></span>
+            </a>
+        </div>
+
     </div>
 </div>
