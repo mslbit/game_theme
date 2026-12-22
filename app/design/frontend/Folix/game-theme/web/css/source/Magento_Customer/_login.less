@@ -378,5 +378,24 @@
         .modal-header {
             background: transparent;
         }
+
+        // 移动端“Create an Account”/“Sign In”按钮：原生 .block-authentication .action
+        // 带 padding:14px 17px，撑满时按 content-box 会溢出右边缘。强制 border-box +
+        // max-width:100% 让按钮正好铺满弹窗内容宽度，不再挤出屏幕（仅改宽度约束，不动原生结构）。
+        // 只限 .primary 里的按钮，不碰 .secondary 的“Forgot Your Password?”文本链。
+        .actions-toolbar > .primary .action {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+        }
+    }
+
+    // 同一约束不依赖 .modal-slide（部分窄屏弹窗可能仍是 .modal-popup），
+    // 再挂一份到 .popup-authentication 下兜底。
+    .popup-authentication .block-authentication .actions-toolbar > .primary .action {
+        box-sizing: border-box;
+        max-width: 100%;
     }
 }

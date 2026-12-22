@@ -541,7 +541,7 @@
 //  行 2：header-wrapper(.header.content) —— 主菜单(nav-sections) 左 + 购物车(minicart) 右
 //  （logo/搜索已 move 进 topbar；navigation.sections 已 move 进本容器、minicart 前）
 // 用 .page-header 前缀提高特异性（0,3,0），盖过 Luma 桌面媒体查询里的
-// .header.content { padding: 30px 20px 0 }（0,2,0），按用户要求重置为 0。
+// .header.content { padding: 30px 20px 0 }（0,2,0），按用户要求改为 16px。
 .page-header .header.content {
     display: flex;
     align-items: center;
@@ -549,7 +549,7 @@
     gap: 16px;
     width: 100%;
     box-sizing: border-box;
-    padding: 0;
+    padding: 16px;
 
     .sections.nav-sections {
         flex: 1 1 auto;
