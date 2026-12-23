@@ -444,6 +444,16 @@
                 .customer-name {
                     cursor: pointer;
                     flex-shrink: 0;
+                    // 防游客闪烁：welcome 内容在 ko-if 内，KO 运行前浏览器会先画出原始
+                    // "Hi," 再被移除 → 游客看到闪一下。故基础态默认隐藏，由 css 绑定在
+                    // customer().firstname 为真时加 .folix-logged 才显示（响应式，
+                    // 弹窗 AJAX 登录不刷新也能出现）。
+                    display: none;
+
+                    &.folix-logged {
+                        display: inline-flex;
+                        align-items: center;
+                    }
 
                     .action.switch {
                         display: inline-flex;

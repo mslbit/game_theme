@@ -36,13 +36,16 @@ if ($folixLoggedIn) {
     <!-- ko if: customer().firstname -->
     <?php /** 触发器在 ko-if 内、由 KO 动态插入，data-mage-init 只在 DOM-ready 时扫描已有节点，
              对后插入的节点不生效（原生整块是服务端渲染故能用 data-mage-init）。改用 KO 原生
-             mageInit 绑定，在节点绑定时初始化原生 dropdown widget（同 tooltip/shipping 模板做法）。 */ ?>
+             mageInit 绑定，在节点绑定时初始化原生 dropdown widget（同 tooltip/shipping 模板做法）。
+             防游客闪烁：内容在 KO 运行前会被浏览器先画出（"Hi," 闪一下再被 ko-if 移除），
+             故加 css 绑定：customer().firstname 为真时才加 .folix-logged（CSS 基础态默认隐藏）。
+             用响应式的 customer().firstname 而非服务端 data-logged，弹窗 AJAX 登录不刷新也能出现。 */ ?>
     <span class="customer-name"
           role="link"
           tabindex="0"
           data-toggle="dropdown"
           data-trigger-keypress-button="true"
-          data-bind="mageInit: {'dropdown':{}}">
+          data-bind="css: {'folix-logged': customer().firstname}, mageInit: {'dropdown':{}}">
         <button type="button"
                 class="action switch"
                 tabindex="-1"

@@ -4,6 +4,13 @@
  * See COPYING.txt for license details
  * @var \Magento\Customer\Block\Account\AuthorizationLink $block
  * @var \Magento\Framework\Escaper $escaper
+ *
+ * 本模板同时服务于两个位置（Luma 两处 AuthorizationLink 块都指向它）：
+ *  - header.links 的 authorization-link-login（游客金色 Sign In 胶囊）；
+ *  - top.links 的 authorization-link（被 Luma move 进 customer 块，即 "Hi" 下拉菜单项）。
+ * 故登录态必须输出原生 Sign Out 链接（下拉里需要），而非直接不输出；
+ * header.links 里那份重复的 Sign Out 由 _header.less 的
+ * `:has(> .customer-welcome[data-logged="1"]) > .authorization-link{display:none}` 隐藏。
  */
 $dataPostParam = '';
 if ($block->isLoggedIn()) {
@@ -21,5 +28,13 @@ if ($block->isLoggedIn()) {
         <span><?= $escaper->escapeHtml($block->getLabel()) ?></span>
     </a>
     <!-- /ko -->
+</li>
+<?php else: ?>
+<!-- 登录态：原生 Sign Out（复用 getLinkAttributes 的 logout href + data-post CSRF），
+     作为下拉菜单普通菜单项（不带胶囊样式，不重复注册 customer 组件）。 -->
+<li class="link authorization-link customer-menu-signout">
+    <a <?= /* @noEscape */ $block->getLinkAttributes() ?><?= /* @noEscape */ $dataPostParam ?>>
+        <span><?= $escaper->escapeHtml($block->getLabel()) ?></span>
+    </a>
 </li>
 <?php endif; ?>
