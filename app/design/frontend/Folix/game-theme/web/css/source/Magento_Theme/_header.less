@@ -379,6 +379,14 @@
                 display: none;
             }
 
+            // 原生 Luma 另有一条相邻兄弟规则（styles-l 里）：
+            //   .header.panel > .header.links > .customer-welcome + .authorization-link { display: none }
+            // 本意登录态隐藏重复项；但 welcome li 现在始终渲染（游客 data-logged="0" 也在），
+            // 游客的 Sign In 紧跟其后 → 被该原生规则隐藏。用更高特异度(0,6,0)在游客态强制显示回来。
+            &:has(> .customer-welcome[data-logged="0"]) > .authorization-link {
+                display: flex;
+            }
+
             > li {
                 list-style: none;
                 margin: 0;
